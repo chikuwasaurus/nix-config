@@ -2,15 +2,44 @@
   writeShellApplication,
   coreutils,
   gnugrep,
+  makeDesktopItem,
+  symlinkJoin,
 }:
 
-writeShellApplication {
+let
+  journal = writeShellApplication {
+    name = "journal";
+    runtimeInputs = [
+      coreutils
+      gnugrep
+    ];
+    text = builtins.readFile ./journal.sh;
+  };
+
+  desktopItem = makeDesktopItem {
+    name = "journal";
+    desktopName = "Journal";
+    genericName = "Personal Journal";
+    comment = "Write and manage daily journal entries";
+    exec = "journal";
+    icon = "journal";
+    terminal = true;
+    categories = [ "Utility" ];
+  };
+in
+symlinkJoin {
   name = "journal";
 
-  runtimeInputs = [
-    coreutils
-    gnugrep
+  paths = [
+    journal
+    desktopItem
   ];
 
-  text = builtins.readFile ./journal.sh;
+  # Install the application icon into the standard icon theme directory.
+  postBuild = ''
+    install -Dm644 ${./icon.svg} \
+      "$out/share/icons/hicolor/scalable/apps/journal.svg"
+  '';
+
+  meta.mainProgram = "journal";
 }

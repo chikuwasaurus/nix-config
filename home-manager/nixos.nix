@@ -10,6 +10,7 @@ let
   nixConfigPath = "${config.home.homeDirectory}/Developer/nix-config";
   mkLink = path: config.lib.file.mkOutOfStoreSymlink "${nixConfigPath}/home-manager/${path}";
 
+  journal = pkgs.callPackage ../pkgs/journal { };
   # Preserve upstream desktop entries and assign distinct Wayland app IDs
   # to TUI applications for correct taskbar icons in Noctalia.
   mkDesktopEntry =
@@ -122,17 +123,7 @@ in
       "applications/Mitos.desktop".source =
         mkDesktopEntry inputs.mitos.packages.${pkgs.stdenv.hostPlatform.system}.default "Mitos"
           "local.mitos";
-    };
-
-    desktopEntries = {
-      journal = {
-        name = "Journal";
-        exec = "${pkgs.ghostty}/bin/ghostty --class=local.tui.journal -e journal";
-        icon = "accessories-text-editor";
-        terminal = false;
-        categories = [ "Utility" ];
-        settings.StartupWMClass = "local.tui.journal";
-      };
+      "applications/journal.desktop".source = mkDesktopEntry journal "journal" "local.journal";
     };
 
     # List available Desktop Entry IDs (Zsh).
