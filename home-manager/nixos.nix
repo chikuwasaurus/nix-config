@@ -122,10 +122,19 @@ in
       };
     };
 
+    # List available Desktop Entry IDs (Zsh).
+    # ```
+    # for dir in ${(s.:.)XDG_DATA_DIRS} "${XDG_DATA_HOME:-$HOME/.local/share}"; do
+    #   find "$dir/applications" -name '*.desktop' -printf '%f\n' 2>/dev/null
+    # done | sort -u
+    # ```
     mimeApps = {
       enable = true;
       defaultApplications = {
         "text/plain" = [ "mitos-ghostty.desktop" ];
+        "text/html" = "firefox.desktop";
+        "x-scheme-handler/http" = "firefox.desktop";
+        "x-scheme-handler/https" = "firefox.desktop";
       };
     };
   };
