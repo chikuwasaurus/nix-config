@@ -6,7 +6,7 @@ today=$(date +%Y-%m-%d)
 year=${today:0:4}
 month=${today:0:7}
 
-dir="$HOME/notes/journal"
+dir="$HOME/Developer/notes/journal"
 file="$dir/$year.md"
 
 mkdir -p "$dir"
@@ -26,5 +26,6 @@ if ! grep -Fxq "### $today" "$file"; then
   printf '\n### %s\n\n' "$today" >>"$file"
 fi
 
-# Open the journal in the prefferd editor.
+cd "$dir/.."
+# Open the journal in the preferrd editor.
 exec "${EDITOR:-vim}" "$file"
