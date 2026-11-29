@@ -39,6 +39,22 @@ hidden = false
 "}" = "goto_next_paragraph"
 "{" = "goto_previous_paragraph"
 C-g = "@<space>g"
+C-t = "@<space>t"
+
+[keys.normal.space.t]
+label = "Tools"
+g = { label = "Lazygit", command = [
+  ":write-all",
+  ":noop %sh_interactive{lazygit >/dev/tty}",
+] }
+y = { label = "Yazi", command = [
+  ":write-all",
+  ':open %sh_interactive{yazi "%{file_path_absolute}" --chooser-file=/dev/stdout}',
+] }
+s = { label = "Scooter", command = [
+  ":write-all",
+  ":noop %sh_interactive{scooter >/dev/tty}",
+] }
 
 [keys.select]
 "}" = "goto_next_paragraph"
