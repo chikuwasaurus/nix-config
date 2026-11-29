@@ -117,6 +117,9 @@ keybind = leader/j=goto_split:down
 keybind = leader/k=goto_split:up
 keybind = leader/l=goto_split:right
 
+# Open terminal scrollback in the default editor
+keybind = leader/[=write_scrollback_file:open
+
 # Config
 keybind = leader/shift+r=reload_config
 
