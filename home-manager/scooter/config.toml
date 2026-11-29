@@ -1,3 +1,10 @@
 [preview]
 # https://github.com/thomasschafer/scooter#syntax_highlighting_theme
 syntax_highlighting_theme = "Catppuccin Mocha"
+
+[keys.general]
+show_help_menu = "C-`"
+
+[keys.search.fields]
+focus_next_field = ["tab", "C-n"]
+focus_previous_field = ["S-tab", "C-p"]
