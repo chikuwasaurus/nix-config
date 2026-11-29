@@ -55,29 +55,28 @@ just check
    You can distinguish them by their size.
 
        ```sh
-       diskutil list
+       diskutil list external physical
 
        ...
-       /dev/disk4 (external, physical):
+       /dev/diskN (external, physical):
           #:                       TYPE NAME                    SIZE       IDENTIFIER
-          0:     FDisk_partition_scheme                        *62.5 GB    disk4
-          1:                       0xEF                         3.1 MB     disk4s2
+          0:     FDisk_partition_scheme                        *62.5 GB    diskN
+          1:                       0xEF                         3.1 MB     diskNs2
                            (free space)                         62.5 GB    -c
        ...
        ```
 
    3. Make sure all partitions on the device are properly unmounted.
-   Replace diskX with your device (e.g. disk1).
+   Replace diskN with your device (e.g. disk4).
 
       ```sh
-      diskutil unmountDisk /dev/disk4
+      diskutil unmountDisk /dev/diskN
       ```
 
    4. Then use the dd utility to write the image to the USB flash drive.
 
       ```sh
-      sudo dd if=~/Downloads/nixos-minimal-26.05.4937.\
-      8eeec934ae0d-x86_64-linux.iso of=/dev/rdisk4 bs=4m
+      sudo dd if=~/Downloads/nixos-minimal.iso of=/dev/rdisk4 bs=4m
       ```
 
       After dd completes, a GUI dialog “The disk you inserted was not readable
@@ -86,7 +85,8 @@ just check
    5. Eject the disk when it is finished.
 
       ```sh
-      diskutil eject /dev/disk4
+      sync
+      diskutil eject /dev/diskN
       ```
 
 3. [Booting from the install medium](https://nixos.org/manual/nixos/stable/#sec-installation-booting)
