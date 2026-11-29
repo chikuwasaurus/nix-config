@@ -83,21 +83,51 @@ in
     };
   };
 
-  xdg.configFile = {
-    "fcitx5".source = mkLink "fcitx5";
-    "git/config.platform".text = ''
-      [credential]
-          helper =
-          helper = ! gh auth git-credential
-    '';
-    "hypr".source = mkLink "hypr";
-    "luciole".source = mkLink "luciole";
-    "noctalia".source = mkLink "noctalia";
-    "nwg-look".source = mkLink "nwg-look";
-    "qt6ct".source = mkLink "qt6ct";
-    "umbriel".source = mkLink "umbriel";
-    # https://wiki.hypr.land/Nix/Hyprland-on-Home-Manager/#nixos-uwsm
-    "uwsm/env".source = "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh";
+  xdg = {
+    configFile = {
+      "fcitx5".source = mkLink "fcitx5";
+      "git/config.platform".text = ''
+        [credential]
+            helper =
+            helper = ! gh auth git-credential
+      '';
+      "hypr".source = mkLink "hypr";
+      "luciole".source = mkLink "luciole";
+      "noctalia".source = mkLink "noctalia";
+      "nwg-look".source = mkLink "nwg-look";
+      "qt6ct".source = mkLink "qt6ct";
+      "umbriel".source = mkLink "umbriel";
+      # https://wiki.hypr.land/Nix/Hyprland-on-Home-Manager/#nixos-uwsm
+      "uwsm/env".source = "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh";
+    };
+
+    desktopEntries = {
+      # The upstream Mitos desktop entry uses Terminal=true, which fails
+      # to open Ghostty's scrollback without an attached terminal.
+      # Explicitly launch Mitos in a new Ghostty window as a workaround.
+      mitos-ghostty = {
+        name = "Mitos (Ghostty)";
+        genericName = "Text Editor";
+
+        # Launch Mitos in a dedicated Ghostty window.
+        exec = "${pkgs.ghostty}/bin/ghostty -e ms %F";
+        terminal = false;
+
+        icon = "Mitos";
+        mimeType = [ "text/plain" ];
+        categories = [
+          "Utility"
+          "TextEditor"
+        ];
+      };
+    };
+
+    mimeApps = {
+      enable = true;
+      defaultApplications = {
+        "text/plain" = [ "mitos-ghostty.desktop" ];
+      };
+    };
   };
 
   systemd.user = {
