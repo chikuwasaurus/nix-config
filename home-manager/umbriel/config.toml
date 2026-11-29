@@ -212,6 +212,7 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 "Mod+Ctrl+F" = { action = "spawn ghostty -e yazi ~/Developer", repeat = false }
 "Mod+Ctrl+M" = { action = "spawn ghostty -e btop", repeat = false }
+"Mod+Ctrl+N" = { action = "spawn ghostty -e journal", repeat = false }
 "Mod+Ctrl+S" = { action = "spawn noctalia msg settings-toggle" }
 "Mod+Ctrl+C" = { action = "spawn noctalia msg panel-toggle clipboard" }
 "Mod+Ctrl+P" = { action = "spawn noctalia msg panel-toggle control-center" }

@@ -167,6 +167,7 @@ in
         tuicr
       ])
       ++ map (path: pkgs.callPackage path { }) [
+        ../pkgs/journal
         ../pkgs/ns
         ../pkgs/yanki
       ];
