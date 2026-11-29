@@ -2,12 +2,26 @@
   inputs,
   config,
   pkgs,
+  lib,
   ...
 }:
 
 let
   nixConfigPath = "${config.home.homeDirectory}/Developer/nix-config";
   mkLink = path: config.lib.file.mkOutOfStoreSymlink "${nixConfigPath}/home-manager/${path}";
+
+  # Preserve upstream desktop entries and assign distinct Wayland app IDs
+  # to TUI applications for correct taskbar icons in Noctalia.
+  mkDesktopEntry =
+    package: name: appId:
+    pkgs.runCommand "${name}.desktop" { } ''
+      sed -E \
+        -e '/^StartupWMClass=/d' \
+        -e 's/^\[Desktop Entry\]$/&\nStartupWMClass=${appId}/' \
+        -e 's/^Terminal=.*/Terminal=false/' \
+        -e 's|^Exec=|Exec=${lib.getExe pkgs.ghostty} --class=${appId} -e |' \
+        ${package}/share/applications/${name}.desktop > "$out"
+    '';
 in
 {
   imports = [
@@ -38,6 +52,7 @@ in
         bubblewrap # Sandbox for Codex
         emacs-pgtk
         goldendict-ng
+        gtk3
         marksman
         podman-compose
         wl-clipboard
@@ -101,24 +116,22 @@ in
       "uwsm/env".source = "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh";
     };
 
+    dataFile = {
+      "applications/yazi.desktop".source = mkDesktopEntry pkgs.yazi "yazi" "local.yazi";
+      "applications/btop.desktop".source = mkDesktopEntry pkgs.btop "btop" "local.btop";
+      "applications/Mitos.desktop".source =
+        mkDesktopEntry inputs.mitos.packages.${pkgs.stdenv.hostPlatform.system}.default "Mitos"
+          "local.mitos";
+    };
+
     desktopEntries = {
-      # The upstream Mitos desktop entry uses Terminal=true, which fails
-      # to open Ghostty's scrollback without an attached terminal.
-      # Explicitly launch Mitos in a new Ghostty window as a workaround.
-      mitos-ghostty = {
-        name = "Mitos (Ghostty)";
-        genericName = "Text Editor";
-
-        # Launch Mitos in a dedicated Ghostty window.
-        exec = "${pkgs.ghostty}/bin/ghostty -e ms %F";
+      journal = {
+        name = "Journal";
+        exec = "${pkgs.ghostty}/bin/ghostty --class=local.tui.journal -e journal";
+        icon = "accessories-text-editor";
         terminal = false;
-
-        icon = "Mitos";
-        mimeType = [ "text/plain" ];
-        categories = [
-          "Utility"
-          "TextEditor"
-        ];
+        categories = [ "Utility" ];
+        settings.StartupWMClass = "local.tui.journal";
       };
     };
 
@@ -131,7 +144,7 @@ in
     mimeApps = {
       enable = true;
       defaultApplications = {
-        "text/plain" = [ "mitos-ghostty.desktop" ];
+        "text/plain" = "Mitos.desktop";
         "text/html" = "firefox.desktop";
         "x-scheme-handler/http" = "firefox.desktop";
         "x-scheme-handler/https" = "firefox.desktop";
