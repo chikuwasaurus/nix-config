@@ -1,6 +1,8 @@
 abbr -g "cg"="~/Developer/nix-config"
 abbr -g "pc"="pbcopy"
+abbr -g "pp"="pbpaste"
 abbr -g "wlc"="wl-copy"
+abbr -g "wlp"="wl-paste"
 abbr -g "x"="xargs"
 abbr "a"="abbr"
 abbr "cpul"="sysctl -n hw.logicalcpu"
