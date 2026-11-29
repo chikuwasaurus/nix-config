@@ -120,6 +120,9 @@ keybind = leader/l=goto_split:right
 # Open terminal scrollback in the default editor
 keybind = leader/[=write_scrollback_file:open
 
+# Search
+keybind = leader//=start_search
+
 # Config
 keybind = leader/shift+r=reload_config
 
