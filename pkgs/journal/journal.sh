@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-today=$(date +%Y-%m-%d)
+today=$(LC_TIME=C date '+%Y-%m-%d (%a)')
 year=${today:0:4}
 month=${today:0:7}
 
@@ -27,5 +27,5 @@ if ! grep -Fxq "### $today" "$file"; then
 fi
 
 cd "$dir/.."
-# Open the journal in the preferrd editor.
+# Open the journal in the preferred editor.
 exec "${EDITOR:-vim}" "$file"
