@@ -254,6 +254,7 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 "Mod+Shift+K" = "window-move-up"
 "Mod+Shift+L" = "column-move-right"
 # "Mod+Tab" = "window-focus-last"
+"Mod+Tab" = "window-focus-switch-floating"
 
 # Window state and layout
 "Mod+T" = { action = "window-toggle-floating", repeat = false }
@@ -311,9 +312,8 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 "Mod+Ctrl+Tab" = "workspace-focus-last"
 
 # Scratchpad
-"Mod+Ctrl+Space" = "scratchpad-toggle"
-"Mod+Ctrl+Shift+Space" = { action = "window-toggle-scratchpad", repeat = false }
-"Mod+Tab" = "scratchpad-focus-next"
+"Mod+Ctrl+Space" = "scratchpad-toggle journal"
+"Mod+Ctrl+Shift+Space" = { action = "window-toggle-scratchpad journal", repeat = false }
 
 # Cheatsheet
 "Mod+Ctrl+Slash" = { action = "cheatsheet-toggle" }
@@ -432,7 +432,28 @@ default_pinned = true
 # match.is_dialog = true
 # attach_to_parent = false
 
-# Named scratchpads can launch an application when toggled while empty.
+# Keep the journal visible across workspaces as a sticky note.
+# [[window_rule]]
+# match.app_id = "^local.journal$"
+# default_pinned = true
+# default_floating = true
+# default_focused = false
+# default_floating_size_px = { width = 420, height = 500 }
+# default_position = { x = 24, y = 24, anchor = "top_right" }
+# title_bar = "off"
+# corner_radius = 12
+# opacity = 1.0
+# blur = true
+# blur_optimized = false
+# shadow = true
+
+[[scratchpad]]
+name = "journal"
+spawn_when_empty = "gtk-launch journal"
+hide_when_empty = true
+layout.mode = "scrolling"
+layout.scrolling.center_focused = "always"
+
 # [[scratchpad]]
 # name = "music"
 # spawn_when_empty = "spotify"
