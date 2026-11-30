@@ -156,6 +156,9 @@ enabled = false
 auto_sync = true
 privilege_command = "pkexec"
 
+[shell.launcher.providers.panels]
+global = true
+
 [shell.launcher.providers.session]
 global = true
 
