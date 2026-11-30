@@ -39,18 +39,6 @@ language-servers = [
 auto-format = true
 
 [[language]]
-name = "bash"
-auto-format = true
-
-[[language]]
-name = "toml"
-auto-format = true
-
-[[language]]
-name = "nix"
-auto-format = true
-
-[[language]]
 name = "git-config"
 file-types = [
   "gitconfig",
@@ -60,7 +48,3 @@ file-types = [
   { glob = ".gitconfig" },
   { glob = ".gitmodules" },
 ]
-
-[[language]]
-name = "python"
-auto-format = true
