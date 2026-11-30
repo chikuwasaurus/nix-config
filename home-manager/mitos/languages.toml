@@ -24,10 +24,10 @@ language-servers = [
   "marksman",
   { name = "markdown-oxide", except-features = [
     "goto-definition",
-    "goto-reference",
+    # "goto-reference",
     "document-symbols",
     "workspace-symbols",
-    "code-lens",
+    # "code-lens",
   ] },
   { name = "rumdl", except-features = [
     "goto-definition",
