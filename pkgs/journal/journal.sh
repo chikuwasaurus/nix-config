@@ -16,16 +16,57 @@ if [[ ! -f "$file" ]]; then
   printf '# %s\n' "$year" >"$file"
 fi
 
-# Append the current month if missing.
-if ! grep -Fxq "## $month" "$file"; then
-  printf '\n## %s\n' "$month" >>"$file"
-fi
+# Update the journal only if today's entry or backlog is missing.
+if ! grep -Fxq "### $today" "$file" ||
+  ! grep -Fxq "## Backlog" "$file"; then
 
-# Append the current date if missing.
-if ! grep -Fxq "### $today" "$file"; then
-  printf '\n### %s\n\n' "$today" >>"$file"
+  tmp=$(mktemp "$dir/.journal.XXXXXX")
+  trap 'rm -f "$tmp"' EXIT
+
+  awk -v today="$today" -v month="$month" '
+    function append_today() {
+      if (!has_month) {
+        printf "\n## %s\n", month
+      }
+
+      if (!has_today) {
+        printf "\n### %s\n", today
+        printf "\n#### Focus\n\n- \n"
+        printf "\n#### Log\n\n- [ ] \n"
+        printf "\n#### Dump\n\n- \n"
+        printf "\n#### Reflection\n\n- \n"
+        printf "\n#### Tomorrow\n\n- \n"
+      }
+    }
+
+    $0 == "## " month {
+      has_month = 1
+    }
+
+    $0 == "### " today {
+      has_today = 1
+    }
+
+    $0 == "## Backlog" {
+      has_backlog = 1
+      append_today()
+      print ""
+    }
+
+    { print }
+
+    END {
+      if (!has_backlog) {
+        append_today()
+        printf "\n## Backlog\n\n- [ ] \n"
+      }
+    }
+  ' "$file" >"$tmp"
+
+  mv "$tmp" "$file"
 fi
 
 cd "$dir/.."
+
 # Open the journal in the preferred editor.
 exec "${EDITOR:-vim}" "$file"
