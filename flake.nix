@@ -54,6 +54,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     devenv.url = "github:cachix/devenv";
+    speech-cpp = {
+      url = "git+https://github.com/nyosegawa/speech.cpp?ref=refs/tags/v0.11.3&submodules=1";
+      flake = false;
+    };
   };
 
   outputs =
@@ -150,6 +154,12 @@
       pkgsFor = system: nixpkgs.legacyPackages.${system};
     in
     {
+      packages.x86_64-linux.speech-cpp =
+        nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/speech-cpp
+          {
+            src = inputs.speech-cpp;
+          };
+
       nixosConfigurations."nixos" = mkNixOS "nixos";
       darwinConfigurations = {
         "mac-mini" = mkDarwin "mac-mini";

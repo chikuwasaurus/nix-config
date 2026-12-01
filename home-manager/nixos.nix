@@ -25,6 +25,14 @@ in
 
     # Packages that should be installed to the user profile.
     packages =
+      let
+        speech-cpp = pkgs.callPackage ../pkgs/speech-cpp {
+          src = inputs.speech-cpp;
+        };
+        haas-dictate = pkgs.callPackage ../pkgs/haas-dictate {
+          inherit speech-cpp;
+        };
+      in
       with pkgs;
       [
         # GTK 3/4 Applications theme
@@ -43,6 +51,9 @@ in
         marksman
         podman-compose
         wl-clipboard
+
+        haas-dictate
+        speech-cpp
       ]
       ++ (with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [
         (chatgpt.override {
@@ -93,6 +104,7 @@ in
             helper =
             helper = ! gh auth git-credential
       '';
+      "haas".source = mkLink "haas";
       "hypr".source = mkLink "hypr";
       "luciole".source = mkLink "luciole";
       "noctalia".source = mkLink "noctalia";

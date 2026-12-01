@@ -238,6 +238,7 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 "Shift+XF86MonBrightnessUp" = { action = "spawn asdbctl up -s 1 && noctalia msg brightness-osd $(asdbctl get | awk '{print $2}')", allow_when_locked = true }
 "XF86MonBrightnessDown" = { action = "spawn asdbctl down -s 5 && noctalia msg brightness-osd $(asdbctl get | awk '{print $2}')", allow_when_locked = true }
 "Shift+XF86MonBrightnessDown" = { action = "spawn asdbctl down -s 1 && noctalia msg brightness-osd $(asdbctl get | awk '{print $2}')", allow_when_locked = true }
+"F5" = { action = "spawn haas-dictate toggle", repeat = false }
 
 # Focus and movement
 "Mod+Left" = "window-focus-left"

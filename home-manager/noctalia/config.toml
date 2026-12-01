@@ -2,6 +2,7 @@
 center = ["taskbar"]
 concave_edge_corners = false
 end = [
+  "privacy",
   "media",
   "tray",
   "caffeine",
@@ -214,6 +215,10 @@ enabled = false
 
 [widget.clock]
 format = "%a %b %e %H:%M"
+
+[widget.privacy]
+active_color = "error"
+hide_inactive = true
 
 [widget.recorder]
 enabled = false

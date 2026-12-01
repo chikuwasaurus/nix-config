@@ -795,6 +795,7 @@
         "nixpkgs": "nixpkgs_7",
         "noctalia": "noctalia",
         "noctalia-greeter": "noctalia-greeter",
+        "speech-cpp": "speech-cpp",
         "umbriel": "umbriel"
       }
     },
@@ -838,6 +839,25 @@
         "owner": "oxalica",
         "repo": "rust-overlay",
         "type": "github"
+      }
+    },
+    "speech-cpp": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795962857,
+        "narHash": "sha256-42pF5++MsAC/zn3obsj9WscQUojWfs6ZydzqVZYqc94=",
+        "ref": "refs/tags/v0.11.3",
+        "rev": "d4b53e6091d28e0f127e718aec06eaa433f407dd",
+        "revCount": 214,
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/nyosegawa/speech.cpp"
+      },
+      "original": {
+        "ref": "refs/tags/v0.11.3",
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/nyosegawa/speech.cpp"
       }
     },
     "systems": {
