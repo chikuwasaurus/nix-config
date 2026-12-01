@@ -232,6 +232,7 @@ in
       "herdr-app".source = mkLink "herdr-app";
       "hunk".source = mkLink "hunk";
       "lazygit".source = mkLink "lazygit";
+      "mdcat".source = mkLink "mdcat";
       "mitos".source = mkLink "mitos";
       "nushell".source = mkLink "nushell";
       "rumdl".source = mkLink "rumdl";
