@@ -2,10 +2,11 @@
 center = ["taskbar"]
 concave_edge_corners = false
 end = [
-  "privacy",
+  # "haas-dictation",
   "media",
   "tray",
   "caffeine",
+  "privacy",
   "notifications",
   "screenshot",
   "recorder",
@@ -140,6 +141,7 @@ enabled = [
   "noctalia/screen_recorder",
   "noctalia/wallhaven",
   "noctalia/umbriel-companion",
+  # "local/haas-dictation",
 ]
 
 [shell]
@@ -216,9 +218,12 @@ enabled = false
 [widget.clock]
 format = "%a %b %e %H:%M"
 
+[widget.nocthaas]
+type = "local/haas-dictation:haas-dictation"
+
 [widget.privacy]
 active_color = "error"
-hide_inactive = true
+# hide_inactive = true
 
 [widget.recorder]
 enabled = false

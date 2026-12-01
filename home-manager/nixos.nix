@@ -139,6 +139,7 @@ in
             "local.mitos";
         "applications/journal.desktop".source = mkDesktopEntry journal "journal" "local.journal";
         "fcitx5/lua/imeapi/extensions/escape-to-us.lua".source = mkLink "fcitx5/escape-to-us.lua";
+        "noctalia/plugins/haas-dictation".source = mkLink "noctalia/plugins/haas-dictation";
       };
 
     # List available Desktop Entry IDs (Zsh).

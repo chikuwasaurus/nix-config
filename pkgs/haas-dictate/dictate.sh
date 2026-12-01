@@ -116,6 +116,15 @@ toggle() {
   fi
 }
 
+status() {
+  # Report the current recording state.
+  if is_recording; then
+    printf 'recording\n'
+  else
+    printf 'idle\n'
+  fi
+}
+
 case "${1:-}" in
 start)
   start
@@ -126,8 +135,11 @@ stop)
 toggle)
   toggle
   ;;
+status)
+  status
+  ;;
 *)
-  printf 'Usage: haas-dictate {start|stop|toggle}\n' >&2
+  printf 'Usage: haas-dictate {start|stop|toggle|status}\n' >&2
   exit 1
   ;;
 esac

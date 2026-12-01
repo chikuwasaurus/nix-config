@@ -1,0 +1,14 @@
+id = "local/haas-dictation"
+name = "Haas Dictation"
+version = "0.1.0"
+plugin_api = 24
+author = "local"
+license = "MIT"
+icon = "microphone"
+description = "Local Japanese voice dictation powered by Haas."
+dependencies = ["haas-dictate"]
+tags = ["audio", "bar", "recording", "utility"]
+
+[[widget]]
+id = "haas-dictation"
+entry = "widget.luau"
