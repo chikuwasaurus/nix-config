@@ -9,20 +9,6 @@
 let
   nixConfigPath = "${config.home.homeDirectory}/Developer/nix-config";
   mkLink = path: config.lib.file.mkOutOfStoreSymlink "${nixConfigPath}/home-manager/${path}";
-
-  journal = pkgs.callPackage ../pkgs/journal { };
-  # Preserve upstream desktop entries and assign distinct Wayland app IDs
-  # to TUI applications for correct taskbar icons in Noctalia.
-  mkDesktopEntry =
-    package: name: appId:
-    pkgs.runCommand "${name}.desktop" { } ''
-      sed -E \
-        -e '/^StartupWMClass=/d' \
-        -e 's/^\[Desktop Entry\]$/&\nStartupWMClass=${appId}/' \
-        -e 's/^Terminal=.*/Terminal=false/' \
-        -e 's|^Exec=|Exec=${lib.getExe pkgs.ghostty} --class=${appId} -e |' \
-        ${package}/share/applications/${name}.desktop > "$out"
-    '';
 in
 {
   imports = [
@@ -117,14 +103,31 @@ in
       "uwsm/env".source = "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh";
     };
 
-    dataFile = {
-      "applications/yazi.desktop".source = mkDesktopEntry pkgs.yazi "yazi" "local.yazi";
-      "applications/btop.desktop".source = mkDesktopEntry pkgs.btop "btop" "local.btop";
-      "applications/Mitos.desktop".source =
-        mkDesktopEntry inputs.mitos.packages.${pkgs.stdenv.hostPlatform.system}.default "Mitos"
-          "local.mitos";
-      "applications/journal.desktop".source = mkDesktopEntry journal "journal" "local.journal";
-    };
+    dataFile =
+      let
+        journal = pkgs.callPackage ../pkgs/journal { };
+        # Preserve upstream desktop entries and assign distinct Wayland app IDs
+        # to TUI applications for correct taskbar icons in Noctalia.
+        mkDesktopEntry =
+          package: name: appId:
+          pkgs.runCommand "${name}.desktop" { } ''
+            sed -E \
+              -e '/^StartupWMClass=/d' \
+              -e 's/^\[Desktop Entry\]$/&\nStartupWMClass=${appId}/' \
+              -e 's/^Terminal=.*/Terminal=false/' \
+              -e 's|^Exec=|Exec=${lib.getExe pkgs.ghostty} --class=${appId} -e |' \
+              ${package}/share/applications/${name}.desktop > "$out"
+          '';
+      in
+      {
+        "applications/yazi.desktop".source = mkDesktopEntry pkgs.yazi "yazi" "local.yazi";
+        "applications/btop.desktop".source = mkDesktopEntry pkgs.btop "btop" "local.btop";
+        "applications/Mitos.desktop".source =
+          mkDesktopEntry inputs.mitos.packages.${pkgs.stdenv.hostPlatform.system}.default "Mitos"
+            "local.mitos";
+        "applications/journal.desktop".source = mkDesktopEntry journal "journal" "local.journal";
+        "fcitx5/lua/imeapi/extensions/escape-to-us.lua".source = mkLink "fcitx5/escape-to-us.lua";
+      };
 
     # List available Desktop Entry IDs (Zsh).
     # ```

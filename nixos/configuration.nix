@@ -107,6 +107,7 @@
         addons = with pkgs; [
           fcitx5-mozc-ut
           fcitx5-gtk
+          fcitx5-lua
 
           # Install Catppuccin themes with rounded corners
           (catppuccin-fcitx5.override {
