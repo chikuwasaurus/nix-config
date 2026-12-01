@@ -3,6 +3,7 @@
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 
 {
+  inputs,
   config,
   lib,
   pkgs,
@@ -380,6 +381,19 @@
     # Optional DNS-SD discovery also needs services.avahi.enable = true;.
     gvfs.enable = true;
     avahi.enable = true;
+
+    # Install fcitx5-hazkey addon automatically.
+    hazkey =
+      let
+        system = pkgs.stdenv.hostPlatform.system;
+        hazkey = inputs.nix-hazkey.packages.${system};
+      in
+      {
+        enable = true;
+        server.package = hazkey.hazkey-server.override {
+          enableVulkan = true;
+        };
+      };
 
     # services.getty.autologinUser = username;
 

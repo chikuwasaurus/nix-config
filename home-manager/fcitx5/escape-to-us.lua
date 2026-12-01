@@ -5,7 +5,7 @@ local ESCAPE = 0xff1b
 function escapeToUS(sym, state, release)
   -- Switch to US on an unmodified Escape press.
   if sym == ESCAPE and state == 0 and not release then
-    if fcitx.currentInputMethod() == "mozc" then
+    if fcitx.currentInputMethod() == "hazkey" or fcitx.currentInputMethod() == "mozc" then
       fcitx.setCurrentInputMethod("keyboard-us")
     end
   end

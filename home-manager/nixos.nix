@@ -105,6 +105,7 @@ in
             helper = ! gh auth git-credential
       '';
       "haas".source = mkLink "haas";
+      "hazkey".source = mkLink "hazkey";
       "hypr".source = mkLink "hypr";
       "luciole".source = mkLink "luciole";
       "noctalia".source = mkLink "noctalia";

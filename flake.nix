@@ -58,6 +58,10 @@
       url = "git+https://github.com/nyosegawa/speech.cpp?ref=refs/tags/v0.11.3&submodules=1";
       flake = false;
     };
+    nix-hazkey = {
+      url = "github:aster-void/nix-hazkey";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -74,6 +78,7 @@
       noctalia-greeter,
       umbriel,
       luciole,
+      nix-hazkey,
       ...
     }:
     let
@@ -109,6 +114,7 @@
             noctalia-greeter.nixosModules.default
             umbriel.nixosModules.default
             luciole.nixosModules.default
+            nix-hazkey.nixosModules.hazkey
           ];
         };
 
