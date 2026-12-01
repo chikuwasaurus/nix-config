@@ -35,7 +35,7 @@ if ! grep -Fxq "### $today" "$file" ||
         printf "\n#### Log\n\n- [ ] \n"
         printf "\n#### Dump\n\n- \n"
         printf "\n#### Reflection\n\n- \n"
-        printf "\n#### Tomorrow\n\n- \n"
+        printf "\n#### Tomorrow\n\n- [ ] \n"
       }
     }
 
