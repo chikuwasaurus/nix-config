@@ -4,7 +4,7 @@
 
 1. Update the release tag in `flake.nix`.
 
-2. Update `version` in `pkgs/speech-cpp/default.nix`.
+2. Update `version` in `packages/speech-cpp/default.nix`.
 
 3. Update the flake input.
 

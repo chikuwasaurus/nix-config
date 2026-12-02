@@ -147,7 +147,7 @@
     in
     {
       packages.x86_64-linux.speech-cpp =
-        nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/speech-cpp
+        nixpkgs.legacyPackages.x86_64-linux.callPackage ./packages/speech-cpp
           {
             src = inputs.speech-cpp;
           };

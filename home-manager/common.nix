@@ -169,9 +169,9 @@ in
         tuicr
       ])
       ++ map (path: pkgs.callPackage path { }) [
-        ../pkgs/journal
-        ../pkgs/ns
-        ../pkgs/yanki
+        ../packages/journal
+        ../packages/ns
+        ../packages/yanki
       ];
 
     # Home Manager is pretty good at managing dotfiles. The primary way to manage

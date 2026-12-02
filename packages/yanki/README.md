@@ -5,7 +5,7 @@
 1. Update the npm dependency and lockfile.
 
    ```sh
-   cd pkgs/yanki
+   cd packages/yanki
 
    nix shell nixpkgs#nodejs_24 -c \
      npm install --package-lock-only --ignore-scripts \

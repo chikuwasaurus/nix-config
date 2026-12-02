@@ -26,10 +26,10 @@ in
     # Packages that should be installed to the user profile.
     packages =
       let
-        speech-cpp = pkgs.callPackage ../pkgs/speech-cpp {
+        speech-cpp = pkgs.callPackage ../packages/speech-cpp {
           src = inputs.speech-cpp;
         };
-        haas-dictate = pkgs.callPackage ../pkgs/haas-dictate {
+        haas-dictate = pkgs.callPackage ../packages/haas-dictate {
           inherit speech-cpp;
         };
       in
@@ -117,7 +117,7 @@ in
 
     dataFile =
       let
-        journal = pkgs.callPackage ../pkgs/journal { };
+        journal = pkgs.callPackage ../packages/journal { };
         # Preserve upstream desktop entries and assign distinct Wayland app IDs
         # to TUI applications for correct taskbar icons in Noctalia.
         mkDesktopEntry =

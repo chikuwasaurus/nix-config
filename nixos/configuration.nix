@@ -115,7 +115,7 @@
             withRoundedCorners = true;
           })
 
-          (callPackage ../pkgs/fcitx5-hazkey { })
+          (callPackage ../packages/fcitx5-hazkey { })
         ];
       };
     };
