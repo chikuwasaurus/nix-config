@@ -49,3 +49,40 @@ pkgs:
 # Update only llm-agents, then apply changes
 ai:
     nix flake update llm-agents
+
+# List installed packages from all package managers
+packages: packages-system packages-home packages-brew packages-flatpak
+
+# List all installed packages including Nix runtime dependencies
+packages-all: packages-closure packages-brew packages-flatpak
+
+# List installed Nix system packages
+packages-system:
+    @nix-store -q --references /run/current-system/sw \
+        | cut -d- -f2- | sort -u
+
+# List installed Home Manager packages
+packages-home:
+    @nix-store -q --references \
+        "$(nix-store -q --references /etc/profiles/per-user/$USER)" \
+        | cut -d- -f2- | sort -u
+
+# List the full Nix runtime closure
+packages-closure:
+    @nix-store -q --requisites \
+        /run/current-system \
+        /etc/profiles/per-user/$USER \
+        | cut -d- -f2- | sort -u
+
+# List installed Homebrew formulae and casks
+packages-brew:
+    @if command -v brew >/dev/null 2>&1; then \
+        brew list --formula --versions && \
+        brew list --cask --versions; \
+    fi
+
+# List installed Flatpak applications and runtimes
+packages-flatpak:
+    @if command -v flatpak >/dev/null 2>&1; then \
+        flatpak list --columns=application,version,branch,installation; \
+    fi
