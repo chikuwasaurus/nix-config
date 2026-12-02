@@ -13,7 +13,9 @@ let
     if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${username}" else "/home/${username}";
 in
 {
-  imports = [ ];
+  imports = [
+    ./notes-sync
+  ];
 
   home = {
     # Home Manager needs a bit of information about you and the paths it should
