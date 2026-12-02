@@ -35,6 +35,9 @@ enable = false
 [editor.file-picker]
 hidden = false
 
+[editor.workspace-trust]
+trusted = ["~/Developer/notes"]
+
 [keys.normal]
 "}" = "goto_next_paragraph"
 "{" = "goto_previous_paragraph"
