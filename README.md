@@ -18,7 +18,6 @@ Supported configurations:
 | `nixos`                  | NixOS           | `x86_64-linux`   |
 | `mac-mini`               | macOS           | `aarch64-darwin` |
 | `macbook-air`            | macOS           | `aarch64-darwin` |
-| `kyohei@apple-container` | Linux container | `aarch64-linux`  |
 
 ## Development
 
@@ -269,32 +268,3 @@ just check
   ```sh
   just darwin-update
   ```
-
-## Linux (Apple container machine)
-
-### Initial Setup
-
-1. Create and Run machine:
-
-   see: [nix-alpine](./containers/nix-alpine/README.md)
-
-2. Apply dotfiles inside the container:
-
-   ```sh
-   nix run github:nix-community/home-manager -- switch --flake .#kyohei@apple-container
-   ```
-
-3. Restart your container machine
-
-### Daily Usage
-
-- Apply Home Manager changes inside Apple container:
-
-   ```sh
-   just container
-   ```
-
-### Note
-
-Running Home Manager inside the container updates files
-under the mounted host home directory.

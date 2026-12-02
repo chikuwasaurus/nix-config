@@ -133,20 +133,6 @@
         };
       };
 
-      mkHome =
-        system:
-        home-manager.lib.homeManagerConfiguration {
-          pkgs = import nixpkgs {
-            inherit system;
-          };
-          extraSpecialArgs = {
-            inherit inputs username;
-          };
-          modules = [
-            ./home-manager/common.nix
-          ];
-        };
-
       inherit (nixpkgs) lib;
 
       systems = [
@@ -171,7 +157,6 @@
         "mac-mini" = mkDarwin "mac-mini";
         "macbook-air" = mkDarwin "macbook-air";
       };
-      homeConfigurations."${username}@apple-container" = mkHome "aarch64-linux";
 
       # nix fmt
       formatter = forAllSystems (

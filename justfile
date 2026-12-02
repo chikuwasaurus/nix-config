@@ -34,10 +34,6 @@ darwin-update:
     sudo darwin-rebuild switch --flake .
     brew upgrade
 
-# Apply Home Manager inside Apple container
-container:
-    home-manager switch --flake .#kyohei@apple-container -b backup
-
 # Update all flake inputs
 update:
     nix flake update
