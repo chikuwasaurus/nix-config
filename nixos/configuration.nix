@@ -114,6 +114,8 @@
           (catppuccin-fcitx5.override {
             withRoundedCorners = true;
           })
+
+          (callPackage ../pkgs/fcitx5-hazkey { })
         ];
       };
     };
@@ -393,6 +395,7 @@
         server.package = hazkey.hazkey-server.override {
           enableVulkan = true;
         };
+        installFcitx5Addon = false;
       };
 
     # services.getty.autologinUser = username;

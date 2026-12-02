@@ -1,0 +1,43 @@
+diff --git a/fcitx5-hazkey/src/hazkey_state.cpp b/fcitx5-hazkey/src/hazkey_state.cpp
+index f1e0ad4..1040b38 100644
+--- a/fcitx5-hazkey/src/hazkey_state.cpp
++++ b/fcitx5-hazkey/src/hazkey_state.cpp
+@@ -126,6 +126,13 @@ void HazkeyState::preeditKeyEvent(
+     auto key = event.key();
+     auto keysym = key.sym();
+
++    // Map Emacs-style navigation keys to arrow keys.
++    if (key.check(FcitxKey_N, KeyState::Ctrl)) {
++        keysym = FcitxKey_Down;
++    } else if (key.check(FcitxKey_P, KeyState::Ctrl)) {
++        keysym = FcitxKey_Up;
++    }
++
+     switch (keysym) {
+         case FcitxKey_Return:
+             preedit_.commitPreedit();
+@@ -224,6 +231,13 @@ void HazkeyState::candidateKeyEvent(
+     auto key = event.key();
+     auto keysym = key.sym();
+
++    // Map Emacs-style navigation keys to arrow keys.
++    if (key.check(FcitxKey_N, KeyState::Ctrl)) {
++        keysym = FcitxKey_Down;
++    } else if (key.check(FcitxKey_P, KeyState::Ctrl)) {
++        keysym = FcitxKey_Up;
++    }
++
+     std::vector<std::string> preedit;
+     switch (keysym) {
+         case FcitxKey_Right:
+@@ -342,8 +356,8 @@ bool HazkeyState::ctrlShortcutHandler(KeyEvent& event) {
+             directCharactorConversion(ConversionMode::KatakanaHalfwidth);
+             isDirectConversionMode_ = true;
+             break;
+-        case FcitxKey_p:
+-        case FcitxKey_P:
++        case FcitxKey_r:
++        case FcitxKey_R:
+             directCharactorConversion(ConversionMode::RawFullwidth);
+             isDirectConversionMode_ = true;
+             break;
