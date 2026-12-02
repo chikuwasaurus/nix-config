@@ -48,7 +48,6 @@ in
         emacs-pgtk
         goldendict-ng
         gtk3
-        marksman
         podman-compose
         wl-clipboard
 

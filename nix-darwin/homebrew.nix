@@ -28,7 +28,6 @@
       "docker"
       "docker-compose"
       "mas"
-      "marksman"
       "socktainer"
     ];
 

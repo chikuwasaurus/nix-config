@@ -127,7 +127,7 @@ in
         lua
         lua-language-server
         markdown-oxide
-        # marksman
+        marksman
         mdcat
         inputs.mitos.packages.${pkgs.stdenv.hostPlatform.system}.default
         mo-viewer
