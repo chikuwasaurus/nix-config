@@ -229,6 +229,7 @@ in
       "ghostty/config.ghostty".source = mkLink "ghostty/config.ghostty";
       "git/config".source = mkLink "git/config";
       "git/ignore".source = mkLink "git/ignore";
+      "gomi".source = mkLink "gomi";
       "helix".source = mkLink "helix";
       "herdr".source = mkLink "herdr";
       "herdr-app".source = mkLink "herdr-app";

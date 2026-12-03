@@ -4,6 +4,18 @@ on = ["g", "c"]
 run = "plugin vcs-files"
 desc = "Show Git file changes"
 
+# Ask for confirmation before trashing files with gomi.
+[[mgr.prepend_keymap]]
+on = "d"
+run = "shell --block -- printf \"Move selected files to trash? [y/N] \"; if read -r answer && [ \"$answer\" = y ]; then gomi -- %s; fi"
+desc = "Trash selected files with gomi"
+
+# Open gomi's interactive trash browser to restore deleted files.
+[[mgr.prepend_keymap]]
+on = ["g", "t"]
+run = "shell --block -- gomi -b"
+desc = "Open gomi trash browser"
+
 # https://github.com/Lil-Dank/lazygit.yazi
 [[mgr.prepend_keymap]]
 on = "<C-g>"
