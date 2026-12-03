@@ -49,6 +49,7 @@ in
         asdbctl
         bubblewrap # Sandbox for Codex
         emacs-pgtk
+        glib
         goldendict-ng
         gtk3
         podman-compose
