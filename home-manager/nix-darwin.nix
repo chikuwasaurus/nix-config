@@ -3,6 +3,7 @@
   lib,
   osConfig,
   pkgs,
+  username,
   ...
 }:
 
@@ -13,6 +14,8 @@ let
 in
 {
   home = {
+    homeDirectory = "/Users/${username}";
+
     packages = with pkgs; [
       emacs
     ];

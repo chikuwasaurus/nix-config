@@ -136,6 +136,7 @@
     # Define a user account. Don't forget to set a password with ‘passwd’.
     users.${username} = {
       isNormalUser = true;
+      uid = 1000;
       home = "/home/${username}";
       extraGroups = [
         "wheel" # Enable ‘sudo’ for the user.
@@ -144,6 +145,17 @@
         "ydotool" # Allow the user to control the mouse via ydotool.
       ];
       packages = [ ];
+      shell = pkgs.zsh;
+    };
+
+    users.migration-admin = {
+      isNormalUser = true;
+      extraGroups = [
+        "wheel" # Enable ‘sudo’ for the user.
+        "input" # Allow the user to access devices under /dev/input.
+        "keyd" # Allow the application mapper to communicate with keyd.
+        "ydotool" # Allow the user to control the mouse via ydotool.
+      ];
       shell = pkgs.zsh;
     };
   };

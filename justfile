@@ -16,12 +16,12 @@ check:
 
 # Build and apply NixOS system and Home Manager changes
 nixos:
-    sudo nixos-rebuild switch --flake .
+    sudo nixos-rebuild switch --flake .#beelink
 
 # Update inputs and apply the NixOS configuration
 nixos-update:
     nix flake update
-    sudo nixos-rebuild switch --flake .
+    sudo nixos-rebuild switch --flake .#beelink
     flatpak update
 
 # Build and apply macOS system and Home Manager changes

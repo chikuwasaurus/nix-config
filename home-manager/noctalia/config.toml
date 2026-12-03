@@ -187,18 +187,18 @@ wallpaper_scheme = "m3-content"
 builtin_ids = ["gtk3", "gtk4", "hyprland", "kcolorscheme", "qt", "umbriel"]
 
 [wallpaper.default]
-path = "/home/kyohei/Pictures/noctalia-wallpaper.png"
+path = "~/Pictures/noctalia-wallpaper.png"
 
 [wallpaper.last]
-path = "/home/kyohei/Pictures/noctalia-wallpaper.png"
+path = "~/Pictures/noctalia-wallpaper.png"
 
 [wallpaper.monitors.DP-5]
-path = "/home/kyohei/Pictures/noctalia-wallpaper.png"
+path = "~/Pictures/noctalia-wallpaper.png"
 
 [[wallpaper.favorite]]
 builtin_palette = "Catppuccin"
 palette_source = "builtin"
-path = "/home/kyohei/Pictures/noctalia-wallpaper.png"
+path = "~/Pictures/noctalia-wallpaper.png"
 theme_mode = "dark"
 
 [widget.bar]

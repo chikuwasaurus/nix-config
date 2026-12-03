@@ -9,8 +9,6 @@
 let
   nixConfigPath = "${config.home.homeDirectory}/Developer/nix-config";
   mkLink = path: config.lib.file.mkOutOfStoreSymlink "${nixConfigPath}/home-manager/${path}";
-  homeDirectory =
-    if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${username}" else "/home/${username}";
 in
 {
   imports = [
@@ -20,7 +18,7 @@ in
   home = {
     # Home Manager needs a bit of information about you and the paths it should
     # manage.
-    inherit username homeDirectory;
+    inherit username;
 
     # This value determines the Home Manager release that your configuration is
     # compatible with. This helps avoid breakage when a new Home Manager release

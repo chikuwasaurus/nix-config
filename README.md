@@ -15,7 +15,7 @@ Supported configurations:
 
 | Configuration            | Platform        | Architecture     |
 | ------------------------ | --------------- | ---------------- |
-| `nixos`                  | NixOS           | `x86_64-linux`   |
+| `beelink`                | NixOS           | `x86_64-linux`   |
 | `mac-mini`               | macOS           | `aarch64-darwin` |
 | `macbook-air`            | macOS           | `aarch64-darwin` |
 
@@ -156,7 +156,7 @@ just check
 
       `/dev/disk/by-id/nvme-CT1000P3PSSD8_25144F77626C`
 
-   5. Check `nix-config/nixos/disko.nix`.
+   5. Check `nix-config/beelink/disko.nix`.
 
       Before running disko, verify that the `device` value in disko.nix
       points to the correct disk:
@@ -173,7 +173,7 @@ just check
          --extra-experimental-features "nix-command flakes" \
          github:nix-community/disko/latest -- \
          --mode destroy,format,mount \
-         --flake .#nixos \
+         --flake .#beelink \
          --root-mountpoint /mnt \
          --yes-wipe-all-disks
       ```
@@ -181,7 +181,7 @@ just check
    7. Install NixOS.
 
       ```sh
-      nixos-install --root /mnt --flake .#nixos
+      nixos-install --root /mnt --flake .#beelink
       ```
 
    8. Set the user password.

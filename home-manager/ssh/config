@@ -12,6 +12,6 @@ Host macbook-air
   HostName macbook-air
   User kyohei
 
-Host nixos
-  HostName nixos
-  User kyohei
+Host beelink
+  HostName beelink
+  User chikuwa

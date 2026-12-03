@@ -82,9 +82,10 @@
       ...
     }:
     let
-      username = "kyohei";
-
       mkDarwin =
+        let
+          username = "kyohei";
+        in
         hostname:
         nix-darwin.lib.darwinSystem {
           specialArgs = {
@@ -94,21 +95,24 @@
             ./nix-darwin/configuration.nix
             nix-homebrew.darwinModules.nix-homebrew
             home-manager.darwinModules.home-manager
-            (mkHomeManagerModule ./home-manager/nix-darwin.nix)
+            (mkHomeManagerModule username ./home-manager/nix-darwin.nix)
           ];
         };
 
       mkNixOS =
+        let
+          username = "chikuwa";
+        in
         hostname:
         nixpkgs.lib.nixosSystem {
           specialArgs = {
             inherit inputs username hostname;
           };
           modules = [
-            ./nixos/configuration.nix
+            ./beelink/configuration.nix
             nix-flatpak.nixosModules.nix-flatpak
             home-manager.nixosModules.home-manager
-            (mkHomeManagerModule ./home-manager/nixos.nix)
+            (mkHomeManagerModule username ./home-manager/nixos.nix)
             disko.nixosModules.disko
             noctalia.nixosModules.default
             noctalia-greeter.nixosModules.default
@@ -118,7 +122,7 @@
           ];
         };
 
-      mkHomeManagerModule = homeModule: {
+      mkHomeManagerModule = username: homeModule: {
         home-manager = {
           useGlobalPkgs = true;
           useUserPackages = true;
@@ -152,7 +156,7 @@
             src = inputs.speech-cpp;
           };
 
-      nixosConfigurations."nixos" = mkNixOS "nixos";
+      nixosConfigurations."beelink" = mkNixOS "beelink";
       darwinConfigurations = {
         "mac-mini" = mkDarwin "mac-mini";
         "macbook-air" = mkDarwin "macbook-air";

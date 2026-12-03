@@ -3,6 +3,7 @@
   config,
   pkgs,
   lib,
+  username,
   ...
 }:
 
@@ -16,6 +17,8 @@ in
   ];
 
   home = {
+    homeDirectory = "/home/${username}";
+
     pointerCursor = {
       enable = true;
       package = pkgs.adwaita-icon-theme;
