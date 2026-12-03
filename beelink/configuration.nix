@@ -18,6 +18,7 @@
     ./hardware-configuration.nix
     ./disko.nix
     ./flatpak.nix
+    ../modules/codex
   ];
 
   # This option defines the first version of NixOS you have installed on this particular machine,

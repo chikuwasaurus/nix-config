@@ -8,6 +8,7 @@
 {
   imports = [
     ./homebrew.nix
+    ../modules/codex
   ];
 
   # Allow unfree packages

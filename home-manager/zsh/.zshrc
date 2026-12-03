@@ -52,6 +52,9 @@ alias mank="/usr/bin/man -k"
 # https://github.com/dalance/procs#permissions-issues
 alias procs="sudo procs"
 
+# Run Codex reviews with a dedicated high-reasoning profile.
+alias codex-review="codex --profile review review"
+
 # Use the app-bundled Tailscale CLI on macOS.
 if [[ "$OSTYPE" == darwin* ]]; then
   alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"

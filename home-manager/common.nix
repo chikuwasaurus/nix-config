@@ -175,6 +175,8 @@ in
     # Home Manager is pretty good at managing dotfiles. The primary way to manage
     # plain files is through 'home.file'.
     file = {
+      ".codex/AGENTS.md".source = mkLink "codex/AGENTS.md";
+      ".codex/review.config.toml".source = mkLink "codex/review.config.toml";
       ".ssh".source = mkLink "ssh";
       ".zshenv".source = mkLink "zsh/.zshenv";
 
