@@ -12,7 +12,7 @@ desc = "Trash selected files with gomi"
 
 # Open gomi's interactive trash browser to restore deleted files.
 [[mgr.prepend_keymap]]
-on = ["g", "t"]
+on = ["g", "b"]
 run = "shell --block -- gomi -b"
 desc = "Open gomi trash browser"
 
