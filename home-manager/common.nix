@@ -247,5 +247,21 @@ in
       "zsh".source = mkLink "zsh";
       "zsh-abbr".source = mkLink "zsh-abbr";
     };
+
+    userDirs = {
+      enable = true;
+      createDirectories = true;
+
+      publicShare = null;
+      templates = null;
+
+      videos = "${config.home.homeDirectory}/${
+        if pkgs.stdenv.hostPlatform.isDarwin then "Movies" else "Videos"
+      }";
+
+      extraConfig = {
+        SCREENSHOTS = "${config.xdg.userDirs.pictures}/Screenshots";
+      };
+    };
   };
 }

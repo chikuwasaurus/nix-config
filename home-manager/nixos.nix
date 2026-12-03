@@ -165,11 +165,6 @@ in
         "x-scheme-handler/https" = "firefox.desktop";
       };
     };
-
-    userDirs = {
-      enable = true;
-      createDirectories = true;
-    };
   };
 
   systemd.user = {

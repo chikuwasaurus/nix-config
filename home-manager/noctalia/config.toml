@@ -170,6 +170,7 @@ global = true
 annotate = true
 confirm_region = true
 copy_on_close = true
+directory = "~/Pictures/Screenshots"
 remember_last_region = true
 
 [shell.window_switcher]
