@@ -22,6 +22,7 @@ let
       git
       coreutils
       flock
+      xdg-user-dirs
     ];
 
     text = builtins.readFile ./notes-sync.sh;

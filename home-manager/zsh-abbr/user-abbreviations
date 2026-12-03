@@ -1,4 +1,3 @@
-abbr -g "cg"="~/Developer/nix-config"
 abbr -g "pc"="pbcopy"
 abbr -g "pp"="pbpaste"
 abbr -g "wlc"="wl-copy"

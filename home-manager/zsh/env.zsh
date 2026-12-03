@@ -1,6 +1,6 @@
 # zsh の設定ファイルのディレクトリを指定する
 # ZDOTDIR を指定しない場合は、代わりに HOME が使われる
-export ZDOTDIR=$HOME/.config/zsh
+export ZDOTDIR="${XDG_CONFIG_HOME:-$HOME/.config}/zsh"
 
 # editor を mitos に設定
 export EDITOR=ms
@@ -27,7 +27,7 @@ export FZF_DEFAULT_OPTS=" \
 --color=border:#6C7086,label:#CDD6F4"
 
 # eza
-export EZA_CONFIG_DIR="$HOME/.config/eza"
+export EZA_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/eza"
 
 # macOS Terminal.app に ~/.zsh_sessions を作成させない
 export SHELL_SESSIONS_DISABLE=1
@@ -37,4 +37,4 @@ export MANROFFOPT='-c'
 export MANPAGER="sh -c 'col -bx | bat --style=plain --language=man'"
 
 # zk
-export ZK_NOTEBOOK_DIR="$HOME/Developer/notes"
+export ZK_NOTEBOOK_DIR="$(xdg-user-dir PROJECTS)/notes"

@@ -6,7 +6,7 @@ today=$(LC_TIME=C date '+%Y-%m-%d (%a)')
 year=${today:0:4}
 month=${today:0:7}
 
-dir="$HOME/Developer/notes/journal"
+dir="$(xdg-user-dir PROJECTS)/notes/journal"
 file="$dir/$year.md"
 
 mkdir -p "$dir"

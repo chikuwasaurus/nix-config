@@ -3,7 +3,7 @@
 set -euo pipefail
 
 # Configuration
-notes_dir="$HOME/Developer/notes"
+notes_dir="$(xdg-user-dir PROJECTS)/notes"
 remote="origin"
 branch="main"
 

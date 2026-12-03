@@ -1,7 +1,7 @@
 select_dev_project() {
-	fd . "$HOME/Developer" -d 1 -t d |
-		sed "s|^$HOME/Developer/||" |
-		fzf --preview 'bat --color=always --line-range :80 "$HOME/Developer"/{}/README.* 2>/dev/null'
+	fd . "$(xdg-user-dir PROJECTS)" -d 1 -t d |
+		sed "s|^$(xdg-user-dir PROJECTS)/||" |
+		fzf --preview 'bat --color=always --line-range :80 "$(xdg-user-dir PROJECTS)"/{}/README.* 2>/dev/null'
 }
 
 cd_dev_project() {
@@ -9,7 +9,7 @@ cd_dev_project() {
 	dir="$(select_dev_project)"
 	[[ -z "$dir" ]] && return
 
-	BUFFER="cd \"$HOME/Developer/$dir\""
+	BUFFER="cd \"$(xdg-user-dir PROJECTS)/$dir\""
 	zle accept-line
 }
 
@@ -18,7 +18,7 @@ editor_dev_project() {
 	dir="$(select_dev_project)"
 	[[ -z "$dir" ]] && return
 
-	BUFFER="cd \"$HOME/Developer/$dir\" && \"$EDITOR\" ."
+	BUFFER="cd \"$(xdg-user-dir PROJECTS)/$dir\" && \"$EDITOR\" ."
 	zle accept-line
 }
 
@@ -27,7 +27,7 @@ zed_dev_project() {
 	dir="$(select_dev_project)"
 	[[ -z "$dir" ]] && return
 
-	BUFFER="cd \"$HOME/Developer/$dir\" && zed ."
+	BUFFER="cd \"$(xdg-user-dir PROJECTS)/$dir\" && zed ."
 	zle accept-line
 }
 

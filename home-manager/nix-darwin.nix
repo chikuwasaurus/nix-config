@@ -8,7 +8,7 @@
 }:
 
 let
-  nixConfigPath = "${config.home.homeDirectory}/Developer/nix-config";
+  nixConfigPath = "${config.xdg.userDirs.projects}/nix-config";
   mkLink = path: config.lib.file.mkOutOfStoreSymlink "${nixConfigPath}/home-manager/${path}";
   brewPrefix = osConfig.homebrew.prefix;
 in

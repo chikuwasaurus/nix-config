@@ -200,9 +200,9 @@ just check
       Replace `<username>` with the configured NixOS user name.
 
       ```sh
-      mkdir -p "/mnt/home/<username>/Developer"
-      cp -a . "/mnt/home/<username>/Developer/nix-config"
-      nixos-enter --root /mnt -c "chown -R <username>:users /home/<username>/Developer/nix-config"
+      mkdir -p "/mnt/home/<username>/Projects"
+      cp -a . "/mnt/home/<username>/Projects/nix-config"
+      nixos-enter --root /mnt -c "chown -R <username>:users /home/<username>/Projects/nix-config"
       ```
 
    10. Reboot into the installed system.
@@ -240,8 +240,8 @@ just check
 2. Clone this repository:
 
    ```sh
-   git clone https://github.com/chikuwasaurus/nix-config.git ~/Developer/nix-config
-   cd ~/Developer/nix-config
+   git clone https://github.com/chikuwasaurus/nix-config.git ~/Projects/nix-config
+   cd ~/Projects/nix-config
    ```
 
 3. Build and apply the [nix-darwin](https://github.com/nix-darwin/nix-darwin) configuration

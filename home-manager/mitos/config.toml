@@ -36,7 +36,7 @@ enable = false
 hidden = false
 
 [editor.workspace-trust]
-trusted = ["~/Developer/notes"]
+trusted = ["~/Projects/notes"]
 
 [keys.normal]
 "}" = "goto_next_paragraph"

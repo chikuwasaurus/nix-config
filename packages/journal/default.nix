@@ -2,6 +2,7 @@
   writeShellApplication,
   coreutils,
   gnugrep,
+  xdg-user-dirs,
   makeDesktopItem,
   symlinkJoin,
 }:
@@ -12,6 +13,7 @@ let
     runtimeInputs = [
       coreutils
       gnugrep
+      xdg-user-dirs
     ];
     text = builtins.readFile ./journal.sh;
   };

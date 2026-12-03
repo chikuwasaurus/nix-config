@@ -24,7 +24,7 @@ files = ["noctalia.toml"]
 # https://docs.noctalia.dev/umbriel/configuration/#general
 #
 [general]
-autostart = ["ghostty", "gtk-launch Mitos ~/Developer/nix-config", "firefox", "chatgpt"]
+autostart = ["ghostty", "gtk-launch Mitos ~/Projects/nix-config", "firefox", "chatgpt"]
 # xwayland = false
 # Sharp X11 apps and games on scaled outputs; they see physical resolutions.
 # xwayland_native_resolution = true
@@ -210,8 +210,8 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
-"Mod+Ctrl+V" = { action = "spawn gtk-launch Mitos ~/Developer", repeat = false }
-"Mod+Ctrl+F" = { action = "spawn gtk-launch yazi ~/Developer", repeat = false }
+"Mod+Ctrl+V" = { action = "spawn gtk-launch Mitos ~/Projects", repeat = false }
+"Mod+Ctrl+F" = { action = "spawn gtk-launch yazi ~/Projects", repeat = false }
 "Mod+Ctrl+M" = { action = "spawn gtk-launch btop", repeat = false }
 "Mod+Ctrl+D" = { action = "spawn gtk-launch journal", repeat = false }
 "Mod+Ctrl+S" = { action = "spawn noctalia msg settings-toggle" }
