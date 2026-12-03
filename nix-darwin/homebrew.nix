@@ -50,6 +50,7 @@
       "stablyai/orca/orca"
       "pixelsnap"
       "raycast"
+      "rex-app"
       "slack"
       "snapzy"
       "t3-code"
