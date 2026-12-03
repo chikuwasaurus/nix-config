@@ -186,19 +186,22 @@ wallpaper_scheme = "m3-content"
 [theme.templates]
 builtin_ids = ["gtk3", "gtk4", "hyprland", "kcolorscheme", "qt", "umbriel"]
 
+[wallpaper]
+directory = "~/Pictures/Wallpapers"
+
 [wallpaper.default]
-path = "~/Pictures/noctalia-wallpaper.png"
+path = "~/Pictures/Wallpapers/noctalia-wallpaper.png"
 
 [wallpaper.last]
-path = "~/Pictures/noctalia-wallpaper.png"
+path = "~/Pictures/Wallpapers/noctalia-wallpaper.png"
 
 [wallpaper.monitors.DP-5]
-path = "~/Pictures/noctalia-wallpaper.png"
+path = "~/Pictures/Wallpapers/noctalia-wallpaper.png"
 
 [[wallpaper.favorite]]
 builtin_palette = "Catppuccin"
 palette_source = "builtin"
-path = "~/Pictures/noctalia-wallpaper.png"
+path = "~/Pictures/Wallpapers/noctalia-wallpaper.png"
 theme_mode = "dark"
 
 [widget.bar]

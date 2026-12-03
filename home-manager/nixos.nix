@@ -72,6 +72,11 @@ in
       DOCKER_HOST = "unix://$XDG_RUNTIME_DIR/podman/podman.sock";
       PODMAN_COMPOSE_PROVIDER = "${pkgs.podman-compose}/bin/podman-compose";
     };
+
+    file = {
+      "${config.xdg.userDirs.pictures}/Wallpapers/noctalia-wallpaper.png".source =
+        mkLink "noctalia/noctalia-wallpaper.png";
+    };
   };
 
   programs = {
@@ -159,6 +164,11 @@ in
         "x-scheme-handler/http" = "firefox.desktop";
         "x-scheme-handler/https" = "firefox.desktop";
       };
+    };
+
+    userDirs = {
+      enable = true;
+      createDirectories = true;
     };
   };
 
