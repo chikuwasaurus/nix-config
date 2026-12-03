@@ -148,17 +148,6 @@
       packages = [ ];
       shell = pkgs.zsh;
     };
-
-    users.migration-admin = {
-      isNormalUser = true;
-      extraGroups = [
-        "wheel" # Enable ‘sudo’ for the user.
-        "input" # Allow the user to access devices under /dev/input.
-        "keyd" # Allow the application mapper to communicate with keyd.
-        "ydotool" # Allow the user to control the mouse via ydotool.
-      ];
-      shell = pkgs.zsh;
-    };
   };
 
   programs = {
