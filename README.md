@@ -88,8 +88,8 @@ checkout.
 git apply --index --whitespace=nowarn --exclude='.gitignore' --exclude='dotfiles/**' "$patch"
 ```
 
-If Raycast has a manually registered Ghostty script, update its path to
-`dotfiles/raycast/scripts/ghostty-new-window.applescript`.
+For the macOS activation and rollback commands, see
+[Migrate an existing macOS checkout](#migrate-an-existing-macos-checkout).
 
 To roll back, first restore the old link targets. If the second half of the
 patch was applied and its tracked files still match on disk and in the index,
@@ -315,6 +315,58 @@ just check
   ```
 
 ## macOS
+
+### Migrate an existing macOS checkout
+
+Follow the [two-phase migration](#migrate-an-existing-checkout). On each Mac,
+set `candidate` to the absolute path of the prepared checkout and `host` to
+`mac-mini` or `macbook-air` for that machine. Before phase one, record the
+generation number shown by the system profile link and check that the profile
+and running system resolve to the same store path. Keep the old generation
+available until the migration is verified.
+
+```sh
+readlink /nix/var/nix/profiles/system
+readlink -f /nix/var/nix/profiles/system
+readlink -f /run/current-system
+nix build --no-link --no-update-lock-file --no-write-lock-file \
+  "$candidate#darwinConfigurations.$host.system"
+```
+
+After applying phase one, check both link target trees. Account for local
+state under the old GitHub CLI and SSH directories. Home Manager links the
+whole directories, so ignored state such as `gh/hosts.yml` and SSH known-hosts
+files will no longer be visible at the same home paths after the switch.
+Preserve the originals and reconcile any needed state locally with its
+permissions intact. Use the intended macOS Keychain credentials and SSH
+agent or identities. Keep credentials out of the patch and the Git index.
+
+Run the switch from a local session. Activation runs Homebrew Bundle with
+`cleanup = "zap"`, which can remove unmanaged software and associated data.
+Review and preserve anything you need before switching or rolling back.
+
+```sh
+sudo darwin-rebuild switch --flake "$candidate#$host" \
+  --no-update-lock-file --no-write-lock-file
+```
+
+Check the resolved paths for `~/.ssh`, `~/.config/gh`,
+`~/.config/ghostty/config.ghostty`, and `/etc/codex/config.toml` before applying
+phase two. If Raycast has a manually registered Ghostty script, update its
+path to `dotfiles/raycast/scripts/ghostty-new-window.applescript`.
+
+For rollback, restore the old link targets as described above and leave
+the new targets available until the old generation is active. If activation
+failed during phase one, the old targets should still be present. In either
+case set `old_generation` to the recorded generation number and run:
+
+```sh
+sudo darwin-rebuild --switch-generation "$old_generation"
+```
+
+Verify that `/run/current-system` and the links point back to their recorded
+targets. Restore any manually changed Raycast path. Reconcile local changes
+before removing the staged migration files.
 
 ### Initial Setup
 

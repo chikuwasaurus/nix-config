@@ -80,7 +80,11 @@
             inherit inputs;
             username = "kyohei";
           };
-          modules = [ hostModule ];
+          modules = [
+            hostModule
+            # Preserve the Homebrew wrapper's order in environment.systemPackages.
+            inputs.nix-homebrew.darwinModules.nix-homebrew
+          ];
         };
 
       inherit (nixpkgs) lib;

@@ -1,12 +1,6 @@
-{
-  inputs,
-  username,
-  ...
-}:
+{ username, ... }:
 
 {
-  imports = [ inputs.nix-homebrew.darwinModules.nix-homebrew ];
-
   nix-homebrew = {
     enable = true;
     user = username;
