@@ -42,17 +42,6 @@
       mkDotfileLink "noctalia/noctalia-wallpaper.png";
   };
 
-  programs = {
-    ghostty = {
-      enable = true;
-      package = inputs.ghostty.packages.${pkgs.stdenv.hostPlatform.system}.default;
-    };
-
-    zed-editor = {
-      enable = true;
-    };
-  };
-
   xdg = {
     configFile = {
       "hypr".source = mkDotfileLink "hypr";
