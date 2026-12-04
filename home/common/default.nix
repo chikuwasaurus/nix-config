@@ -10,6 +10,7 @@
 {
   imports = [
     ../default.nix
+    ./container.nix
     ./git.nix
     ./notes-sync
     ./shell.nix
@@ -23,7 +24,6 @@
     sessionVariables = {
       EDITOR = "ms";
       VISUAL = "ms";
-      DOCKER_CONFIG = "${config.xdg.configHome}/docker";
     };
 
     sessionPath = [

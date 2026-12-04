@@ -7,6 +7,7 @@
 
 {
   imports = [
+    ./container.nix
     ./desktop.nix
     ./dictation.nix
     ./fcitx5.nix
@@ -34,7 +35,6 @@
         glib
         goldendict-ng
         gtk3
-        podman-compose
         wl-clipboard
 
         # OCR
@@ -57,10 +57,5 @@
         orca
         t3code-desktop
       ]);
-
-    sessionVariables = {
-      DOCKER_HOST = "unix://$XDG_RUNTIME_DIR/podman/podman.sock";
-      PODMAN_COMPOSE_PROVIDER = "${pkgs.podman-compose}/bin/podman-compose";
-    };
   };
 }

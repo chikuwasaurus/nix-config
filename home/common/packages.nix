@@ -43,7 +43,6 @@ with pkgs;
   jjui
   just
   just-lsp
-  lazydocker
   lazygit
   less
   lua
