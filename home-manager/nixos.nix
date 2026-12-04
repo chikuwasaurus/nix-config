@@ -147,6 +147,7 @@ in
           mkDesktopEntry inputs.mitos.packages.${pkgs.stdenv.hostPlatform.system}.default "Mitos"
             "local.mitos";
         "applications/journal.desktop".source = mkDesktopEntry journal "journal" "local.journal";
+        "fcitx5/data/QuickPhrase.mb".source = mkLink "fcitx5/data/QuickPhrase.mb";
         "fcitx5/lua/imeapi/extensions/escape-to-us.lua".source = mkLink "fcitx5/escape-to-us.lua";
         "noctalia/plugins/haas-dictation".source = mkLink "noctalia/plugins/haas-dictation";
       };
