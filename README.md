@@ -43,68 +43,9 @@ activating the new generation once. After that, edits to the linked files
 are visible to applications without rebuilding. An application may need
 to reload its configuration.
 
-### Migrate an existing checkout
-
-Keep the old and new link targets available during activation. In the separate
-candidate checkout, stage the intended changes, including new files. Evaluate
-and build the target host without activating it. Export the staged patch with
-`git diff --cached --no-renames --binary --full-index <base>`. Treat file moves
-as additions and deletions so that both halves can be applied independently.
-
-Before touching the active checkout, record the current system generation,
-the base Git revision, and a recovery path for host-local state. Confirm that
-the active checkout has that base and no staged or unstaged changes. Inspect
-ignored state at both sets of link targets. Keep credential files out of
-the patch and verify that any existing GitHub CLI login or SSH identity at the
-new destination is the intended one. Keep credentials in the platform's local
-credential storage or an SSH agent. Record and preserve host-specific ownership
-and permissions where needed. Git tracks the executable bit of regular files.
-Resolve conflicts before proceeding. Carry over required local preferences
-such as Luciole's `luciole/settings.toml` without overwriting a destination
-file. Carry over or regenerate Noctalia's `hypr/noctalia.lua` before using the
-Hyprland session because `hyprland.lua` loads it at startup.
-
-In the active checkout, with `patch` set to the absolute path of the
-`--no-renames` patch, pause applications that rewrite tracked files in place
-(for example, Fcitx5). Refresh the index metadata and check both halves before
-staging the new link targets. If the refresh or checks fail, preserve any local
-edits and resolve the mismatch before retrying.
-
-```sh
-git update-index --refresh
-git apply --check --index --whitespace=nowarn --include='.gitignore' --include='dotfiles/**' "$patch"
-git apply --check --index --whitespace=nowarn --exclude='.gitignore' --exclude='dotfiles/**' "$patch"
-git apply --index --whitespace=nowarn --include='.gitignore' --include='dotfiles/**' "$patch"
-```
-
-Check that the new link targets are readable and that the old targets still
-resolve. Activate the new generation from the separate, fully prepared
-candidate checkout. The mutable links resolve through the active checkout
-under the XDG projects directory. Verify the links and affected applications,
-including GitHub CLI and SSH, and then finish the file moves in the active
-checkout.
-
-```sh
-git apply --index --whitespace=nowarn --exclude='.gitignore' --exclude='dotfiles/**' "$patch"
-```
-
-For the macOS activation and rollback commands, see
-[Migrate an existing macOS checkout](#migrate-an-existing-macos-checkout).
-
-To roll back, first restore the old link targets. If the second half of the
-patch was applied and its tracked files still match on disk and in the index,
-reverse it while leaving the new targets available.
-
-```sh
-git apply --check --reverse --index --whitespace=nowarn --exclude='.gitignore' --exclude='dotfiles/**' "$patch"
-git apply --reverse --index --whitespace=nowarn --exclude='.gitignore' --exclude='dotfiles/**' "$patch"
-```
-
-If the reverse check fails, recover the old link targets from the recorded
-base in a separate checkout and reconcile any newer edits before restoring
-the files. Activate the recorded old system generation, check its links and
-applications, and then decide whether to remove the staged new files. Keep
-host-local data and any changes written by applications during the migration.
+Keep the checkout at that path and preserve host-local application state and
+credentials. Before activating a generation that expects a different layout,
+make its link targets available.
 
 ## Development
 
@@ -316,58 +257,6 @@ just check
 
 ## macOS
 
-### Migrate an existing macOS checkout
-
-Follow the [two-phase migration](#migrate-an-existing-checkout). On each Mac,
-set `candidate` to the absolute path of the prepared checkout and `host` to
-`mac-mini` or `macbook-air` for that machine. Before phase one, record the
-generation number shown by the system profile link and check that the profile
-and running system resolve to the same store path. Keep the old generation
-available until the migration is verified.
-
-```sh
-readlink /nix/var/nix/profiles/system
-readlink -f /nix/var/nix/profiles/system
-readlink -f /run/current-system
-nix build --no-link --no-update-lock-file --no-write-lock-file \
-  "$candidate#darwinConfigurations.$host.system"
-```
-
-After applying phase one, check both link target trees. Account for local
-state under the old GitHub CLI and SSH directories. Home Manager links the
-whole directories, so ignored state such as `gh/hosts.yml` and SSH known-hosts
-files will no longer be visible at the same home paths after the switch.
-Preserve the originals and reconcile any needed state locally with its
-permissions intact. Use the intended macOS Keychain credentials and SSH
-agent or identities. Keep credentials out of the patch and the Git index.
-
-Run the switch from a local session. Activation runs Homebrew Bundle with
-`cleanup = "zap"`, which can remove unmanaged software and associated data.
-Review and preserve anything you need before switching or rolling back.
-
-```sh
-sudo darwin-rebuild switch --flake "$candidate#$host" \
-  --no-update-lock-file --no-write-lock-file
-```
-
-Check the resolved paths for `~/.ssh`, `~/.config/gh`,
-`~/.config/ghostty/config.ghostty`, and `/etc/codex/config.toml` before applying
-phase two. If Raycast has a manually registered Ghostty script, update its
-path to `dotfiles/raycast/scripts/ghostty-new-window.applescript`.
-
-For rollback, restore the old link targets as described above and leave
-the new targets available until the old generation is active. If activation
-failed during phase one, the old targets should still be present. In either
-case set `old_generation` to the recorded generation number and run:
-
-```sh
-sudo darwin-rebuild --switch-generation "$old_generation"
-```
-
-Verify that `/run/current-system` and the links point back to their recorded
-targets. Restore any manually changed Raycast path. Reconcile local changes
-before removing the staged migration files.
-
 ### Initial Setup
 
 1. Install [Nix](https://nixos.org/download/#nix-install-macos):
@@ -407,3 +296,13 @@ before removing the staged migration files.
   ```sh
   just darwin-update
   ```
+
+### Rollback
+
+Use `darwin-rebuild --list-generations` to find the generation to restore.
+Make its mutable dotfile targets available, then activate it with
+`sudo darwin-rebuild --switch-generation <generation>`. Verify
+`/run/current-system` and the Home Manager links after switching.
+
+Activation and rollback both run Homebrew Bundle with `cleanup = "zap"`.
+Review its cleanup candidates before switching generations.
