@@ -36,7 +36,6 @@
         # See: https://docs.noctalia.dev/noctalia/templates/official/gtk-qt/?section=qt-applications#qt-applications
         qt6Packages.qt6ct
 
-        asdbctl
         bubblewrap # Sandbox for Codex
         emacs-pgtk
         glib

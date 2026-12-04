@@ -2,12 +2,19 @@
   config,
   lib,
   pkgs,
+  username,
   ...
 }:
 
 {
   # The Home Manager application mapper uses this group to access the IPC socket.
   users.groups.keyd = { };
+
+  users.users.${username}.extraGroups = lib.mkAfter [
+    "input" # Allow the user to access devices under /dev/input.
+    "keyd" # Allow the application mapper to communicate with keyd.
+    "ydotool" # Allow the user to control the mouse via ydotool.
+  ];
 
   programs.ydotool.enable = true;
 
