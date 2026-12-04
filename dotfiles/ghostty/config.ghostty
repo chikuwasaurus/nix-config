@@ -57,6 +57,7 @@ font-feature = -calt
 # due to differences in DPI and font scaling.
 # font-size = 13
 adjust-cell-height = 30%
+cursor-style = bar
 cursor-style-blink = false
 macos-option-as-alt = true
 mouse-hide-while-typing = true
