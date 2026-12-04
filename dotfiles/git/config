@@ -135,6 +135,9 @@
 	autoStash = true
 	# updateRefs = true
 
+[log]
+    follow = true
+
 # [core]
 # 	excludesfile = ~/.gitignore
 # 	fsmonitor = true
