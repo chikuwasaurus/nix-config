@@ -296,13 +296,3 @@ just check
   ```sh
   just darwin-update
   ```
-
-### Rollback
-
-Use `sudo darwin-rebuild --list-generations` to find the generation to restore.
-Make its mutable dotfile targets available, then activate it with
-`sudo darwin-rebuild --switch-generation <generation>`. Verify
-`/run/current-system` and the Home Manager links after switching.
-
-Activation and rollback both run Homebrew Bundle with `cleanup = "zap"`.
-Review its cleanup candidates before switching generations.
