@@ -45,8 +45,19 @@
         podman-compose
         wl-clipboard
 
+        # Dictation
         haas-dictate
         speech-cpp
+
+        # OCR
+        grim
+        slurp
+        (tesseract.override {
+          enableLanguages = [
+            "eng"
+            "jpn"
+          ];
+        })
       ]
       ++ (with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [
         (chatgpt.override {

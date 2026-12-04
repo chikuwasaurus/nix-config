@@ -219,9 +219,10 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 "Mod+Ctrl+P" = { action = "spawn noctalia msg panel-toggle control-center" }
 "Mod+Ctrl+T" = { action = "spawn noctalia msg panel-toggle launcher '/tr ja '" }
 "Mod+Ctrl+E" = { action = "spawn noctalia msg panel-toggle launcher '/emo '" }
-"Mod+Ctrl+3" = { action = "spawn noctalia msg screenshot-fullscreen" }
-"Mod+Ctrl+4" = { action = "spawn noctalia msg screenshot-region" }
-"Mod+Ctrl+5" = { action = "spawn noctalia msg plugin noctalia/screen_recorder:service all toggle" }
+"Mod+Ctrl+2" = { action = "spawn noctalia msg plugin fel/ocr:ocr focused:default ocr-region", repeat = false }
+"Mod+Ctrl+3" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Mod+Ctrl+4" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Mod+Ctrl+5" = { action = "spawn noctalia msg plugin noctalia/screen_recorder:service all toggle", repeat = false }
 
 # Media, volume and brightness keys from any input device, routed through the
 # Noctalia shell so its OSDs show. Safe while the session is locked.
