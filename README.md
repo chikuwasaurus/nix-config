@@ -299,7 +299,7 @@ just check
 
 ### Rollback
 
-Use `darwin-rebuild --list-generations` to find the generation to restore.
+Use `sudo darwin-rebuild --list-generations` to find the generation to restore.
 Make its mutable dotfile targets available, then activate it with
 `sudo darwin-rebuild --switch-generation <generation>`. Verify
 `/run/current-system` and the Home Manager links after switching.
