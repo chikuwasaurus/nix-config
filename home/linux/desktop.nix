@@ -8,15 +8,39 @@
 }:
 
 {
-  home.pointerCursor = {
-    enable = true;
-    package = pkgs.adwaita-icon-theme;
-    name = "Adwaita";
-    size = 24;
-  };
+  home = {
+    packages = with pkgs; [
+      # GTK 3/4 Applications theme
+      # See: https://docs.noctalia.dev/noctalia/templates/official/gtk-qt/?section=gtk-34-applications#gtk-34-applications
+      adw-gtk3
+      nwg-look
+      # Qt Applications theme
+      # See: https://docs.noctalia.dev/noctalia/templates/official/gtk-qt/?section=qt-applications#qt-applications
+      qt6Packages.qt6ct
 
-  home.file."${config.xdg.userDirs.pictures}/Wallpapers/noctalia-wallpaper.png".source =
-    mkDotfileLink "noctalia/noctalia-wallpaper.png";
+      gtk3 # Provides gtk-launch for Umbriel keybindings.
+
+      # Noctalia region OCR
+      grim
+      slurp
+      (tesseract.override {
+        enableLanguages = [
+          "jpn"
+          "eng"
+        ];
+      })
+    ];
+
+    pointerCursor = {
+      enable = true;
+      package = pkgs.adwaita-icon-theme;
+      name = "Adwaita";
+      size = 24;
+    };
+
+    file."${config.xdg.userDirs.pictures}/Wallpapers/noctalia-wallpaper.png".source =
+      mkDotfileLink "noctalia/noctalia-wallpaper.png";
+  };
 
   programs = {
     ghostty = {
