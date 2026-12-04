@@ -123,6 +123,8 @@ tmbootpicker.efi
 # ssh
 **/ssh/agents/*
 **/ssh/known_hosts*
+/dotfiles/ssh/*
+!/dotfiles/ssh/config
 
 # tabularis
 **/tabularis/*

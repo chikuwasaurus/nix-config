@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   username,
   ...
 }:
@@ -13,6 +14,8 @@ let
   homeDir = config.users.users.${username}.home;
 in
 {
+  imports = [ inputs.nix-flatpak.nixosModules.nix-flatpak ];
+
   services.flatpak = {
     enable = true;
 

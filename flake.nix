@@ -68,74 +68,20 @@
     inputs@{
       self,
       nixpkgs,
-      home-manager,
       nix-darwin,
-      nix-homebrew,
-      nix-flatpak,
-      disko,
       git-hooks,
-      noctalia,
-      noctalia-greeter,
-      umbriel,
-      luciole,
-      nix-hazkey,
       ...
     }:
     let
       mkDarwin =
-        let
-          username = "kyohei";
-        in
-        hostname:
+        hostModule:
         nix-darwin.lib.darwinSystem {
           specialArgs = {
-            inherit inputs username hostname;
+            inherit inputs;
+            username = "kyohei";
           };
-          modules = [
-            ./nix-darwin/configuration.nix
-            nix-homebrew.darwinModules.nix-homebrew
-            home-manager.darwinModules.home-manager
-            (mkHomeManagerModule username ./home-manager/nix-darwin.nix)
-          ];
+          modules = [ hostModule ];
         };
-
-      mkNixOS =
-        let
-          username = "chikuwa";
-        in
-        hostname:
-        nixpkgs.lib.nixosSystem {
-          specialArgs = {
-            inherit inputs username hostname;
-          };
-          modules = [
-            ./beelink/configuration.nix
-            nix-flatpak.nixosModules.nix-flatpak
-            home-manager.nixosModules.home-manager
-            (mkHomeManagerModule username ./home-manager/nixos.nix)
-            disko.nixosModules.disko
-            noctalia.nixosModules.default
-            noctalia-greeter.nixosModules.default
-            umbriel.nixosModules.default
-            luciole.nixosModules.default
-            nix-hazkey.nixosModules.hazkey
-          ];
-        };
-
-      mkHomeManagerModule = username: homeModule: {
-        home-manager = {
-          useGlobalPkgs = true;
-          useUserPackages = true;
-          users.${username}.imports = [
-            ./home-manager/common.nix
-            homeModule
-          ];
-          backupFileExtension = "backup";
-          extraSpecialArgs = {
-            inherit inputs username;
-          };
-        };
-      };
 
       inherit (nixpkgs) lib;
 
@@ -156,10 +102,17 @@
             src = inputs.speech-cpp;
           };
 
-      nixosConfigurations."beelink" = mkNixOS "beelink";
+      nixosConfigurations.beelink = nixpkgs.lib.nixosSystem {
+        specialArgs = {
+          inherit inputs;
+          username = "chikuwa";
+        };
+        modules = [ ./hosts/beelink ];
+      };
+
       darwinConfigurations = {
-        "mac-mini" = mkDarwin "mac-mini";
-        "macbook-air" = mkDarwin "macbook-air";
+        mac-mini = mkDarwin ./hosts/mac-mini;
+        macbook-air = mkDarwin ./hosts/macbook-air;
       };
 
       # nix fmt

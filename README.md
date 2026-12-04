@@ -19,6 +19,93 @@ Supported configurations:
 | `mac-mini`               | macOS           | `aarch64-darwin` |
 | `macbook-air`            | macOS           | `aarch64-darwin` |
 
+## Repository layout
+
+| Path | What belongs here |
+| ---- | ----------------- |
+| `flake.nix` | Inputs, host outputs, and development tooling |
+| `hosts/<name>/` | Host identity, platform, state version, and module selection |
+| `modules/common/`, `modules/nixos/`, `modules/darwin/` | Shared and platform-specific system settings |
+| `home/common/`, `home/linux/`, `home/darwin/` | Shared and platform-specific Home Manager settings |
+| `dotfiles/` | Native application configuration |
+| `packages/` | Local Nix packages |
+
+To add a machine, add a directory under `hosts/`, select its system and
+Home Manager modules there, and register its output in `flake.nix`. To add an
+application, use the module that owns its installation and place its native
+configuration under `dotfiles/<app>/`.
+
+### Mutable dotfiles
+
+Home Manager links to the checkout at `<XDG projects directory>/nix-config`
+(`~/Projects/nix-config` on the configured hosts). A layout change requires
+activating the new generation once. After that, edits to the linked files
+are visible to applications without rebuilding. An application may need
+to reload its configuration.
+
+### Migrate an existing checkout
+
+Keep the old and new link targets available during activation. In the separate
+candidate checkout, stage the intended changes, including new files. Evaluate
+and build the target host without activating it. Export the staged patch with
+`git diff --cached --no-renames --binary --full-index <base>`. Treat file moves
+as additions and deletions so that both halves can be applied independently.
+
+Before touching the active checkout, record the current system generation,
+the base Git revision, and a recovery path for host-local state. Confirm that
+the active checkout has that base and no staged or unstaged changes. Inspect
+ignored state at both sets of link targets. Keep credential files out of
+the patch and verify that any existing GitHub CLI login or SSH identity at the
+new destination is the intended one. Keep credentials in the platform's local
+credential storage or an SSH agent. Record and preserve host-specific ownership
+and permissions where needed. Git tracks the executable bit of regular files.
+Resolve conflicts before proceeding. Carry over required local preferences
+such as Luciole's `luciole/settings.toml` without overwriting a destination
+file. Carry over or regenerate Noctalia's `hypr/noctalia.lua` before using the
+Hyprland session because `hyprland.lua` loads it at startup.
+
+In the active checkout, with `patch` set to the absolute path of the
+`--no-renames` patch, pause applications that rewrite tracked files in place
+(for example, Fcitx5). Refresh the index metadata and check both halves before
+staging the new link targets. If the refresh or checks fail, preserve any local
+edits and resolve the mismatch before retrying.
+
+```sh
+git update-index --refresh
+git apply --check --index --whitespace=nowarn --include='.gitignore' --include='dotfiles/**' "$patch"
+git apply --check --index --whitespace=nowarn --exclude='.gitignore' --exclude='dotfiles/**' "$patch"
+git apply --index --whitespace=nowarn --include='.gitignore' --include='dotfiles/**' "$patch"
+```
+
+Check that the new link targets are readable and that the old targets still
+resolve. Activate the new generation from the separate, fully prepared
+candidate checkout. The mutable links resolve through the active checkout
+under the XDG projects directory. Verify the links and affected applications,
+including GitHub CLI and SSH, and then finish the file moves in the active
+checkout.
+
+```sh
+git apply --index --whitespace=nowarn --exclude='.gitignore' --exclude='dotfiles/**' "$patch"
+```
+
+If Raycast has a manually registered Ghostty script, update its path to
+`dotfiles/raycast/scripts/ghostty-new-window.applescript`.
+
+To roll back, first restore the old link targets. If the second half of the
+patch was applied and its tracked files still match on disk and in the index,
+reverse it while leaving the new targets available.
+
+```sh
+git apply --check --reverse --index --whitespace=nowarn --exclude='.gitignore' --exclude='dotfiles/**' "$patch"
+git apply --reverse --index --whitespace=nowarn --exclude='.gitignore' --exclude='dotfiles/**' "$patch"
+```
+
+If the reverse check fails, recover the old link targets from the recorded
+base in a separate checkout and reconcile any newer edits before restoring
+the files. Activate the recorded old system generation, check its links and
+applications, and then decide whether to remove the staged new files. Keep
+host-local data and any changes written by applications during the migration.
+
 ## Development
 
 Enter the dev shell:
@@ -156,7 +243,7 @@ just check
 
       `/dev/disk/by-id/nvme-CT1000P3PSSD8_25144F77626C`
 
-   5. Check `nix-config/beelink/disko.nix`.
+   5. Check `nix-config/hosts/beelink/disko.nix`.
 
       Before running disko, verify that the `device` value in disko.nix
       points to the correct disk:

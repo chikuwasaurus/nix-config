@@ -76,7 +76,7 @@ keybind = cmd+shift+backquote=toggle_quick_terminal
 # Shift + Emacs-style cursor movement.
 # Send custom escape sequences to zsh so ZLE can select while moving.
 #
-# see: ~/Projects/nix-config/home-manager/zsh/keybindings.zsh
+# see: ~/Projects/nix-config/dotfiles/zsh/keybindings.zsh
 # keybind = shift+ctrl+a=text:\x1b[1;S-a
 # keybind = shift+ctrl+e=text:\x1b[1;S-e
 # keybind = shift+ctrl+b=text:\x1b[1;S-b

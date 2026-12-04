@@ -12,5 +12,5 @@ in
   # Link to the shared Codex configuration for live editing without rebuilding.
   # Restart Codex to apply configuration changes.
   # User-level settings take precedence over system-level defaults.
-  environment.etc."codex/config.toml".source = "${nixConfigPath}/modules/codex/config.toml";
+  environment.etc."codex/config.toml".source = "${nixConfigPath}/dotfiles/codex/config.toml";
 }

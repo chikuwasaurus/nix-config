@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, pkgs, ... }:
 
 let
   apps = [
@@ -55,4 +55,26 @@ let
 in
 {
   xdg.configFile."keyd/app.conf".text = lib.concatStringsSep "\n\n" (map mkSection apps) + "\n";
+
+  # Run the application mapper as a systemd user service.
+  systemd.user.services.keyd-application-mapper = {
+    Unit = {
+      Description = "Application-specific keyd mapper";
+      After = [ "graphical-session.target" ];
+      PartOf = [ "graphical-session.target" ];
+    };
+
+    Service = {
+      # Keep the process in the foreground so systemd can supervise it.
+      ExecStart = "${pkgs.keyd}/bin/keyd-application-mapper";
+
+      # Restart the mapper if it exits unexpectedly.
+      Restart = "on-failure";
+      RestartSec = 1;
+    };
+
+    Install.WantedBy = [
+      "graphical-session.target"
+    ];
+  };
 }

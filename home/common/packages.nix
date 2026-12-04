@@ -1,0 +1,97 @@
+{ inputs, pkgs }:
+
+with pkgs;
+[
+  atuin
+  bash-language-server
+  bat
+  btop
+  bun
+  carapace
+  codebook
+  coreutils
+  curl
+  delta
+  deno
+  inputs.devenv.packages.${pkgs.stdenv.hostPlatform.system}.default
+  difftastic
+  dnsutils
+  doggo
+  duf
+  dust
+  eza
+  fastfetch
+  fd
+  findutils
+  fish
+  fzf
+  gawk
+  gh
+  ghq
+  git
+  git-wt
+  gnugrep
+  gnused
+  gnutar
+  go
+  gomi
+  gping
+  # helix
+  hyperfine
+  jq
+  jujutsu
+  jjui
+  just
+  just-lsp
+  lazydocker
+  lazygit
+  less
+  lua
+  lua-language-server
+  markdown-oxide
+  marksman
+  mdcat
+  inputs.mitos.packages.${pkgs.stdenv.hostPlatform.system}.default
+  mo-viewer
+  nixd # Nix LSP
+  nixfmt # Nix formatter
+  nodejs_24
+  nushell
+  oha
+  pnpm
+  procs
+  qpdf
+  racket
+  ripgrep
+  rumdl
+  scooter
+  sd
+  sheldon
+  shellcheck
+  shfmt
+  starship
+  tlrc
+  tombi
+  tree
+  uv
+  vscode-json-languageserver
+  xh
+  yazi
+  yq-go
+  zoxide
+  zsh
+  zstd
+]
+++ (with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [
+  claude-code
+  codex
+  herdr
+  hunk
+  terminal-browser
+  tuicr
+])
+++ map (path: pkgs.callPackage path { }) [
+  ../../packages/journal
+  ../../packages/ns
+  ../../packages/yanki
+]
