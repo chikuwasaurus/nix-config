@@ -272,8 +272,8 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 "Mod+Ctrl+Equal" = "window-modify-secondary-extent +0.02"
 "Mod+Comma" = "window-consume-left"
 "Mod+Period" = "window-consume-right"
-"Mod+Ctrl+Comma" = "window-consume-or-expel-left"
-"Mod+Ctrl+Period" = "window-consume-or-expel-right"
+"Mod+Shift+Comma" = "window-consume-or-expel-left"
+"Mod+Shift+Period" = "window-consume-or-expel-right"
 # Needs layout.mode = "dwindle".
 # "Mod+Alt+T" = "layout-toggle-split"
 "Mod+W" = { action = "column-toggle-tabbed", repeat = false }
