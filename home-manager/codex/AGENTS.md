@@ -32,10 +32,15 @@
 - Avoid subjective style suggestions unless they violate established
   conventions.
 
-## Git
+## Version Control
 
-- Use Conventional Commits.
-- Write concise commit messages in the imperative mood.
+- Follow mitchellh style commit message over Conventional Commits:
+- Use component-based commit messages in the form `<scope>: <description>`.
+- Use component or subsystem names as scopes rather than change types.
+- Omit the scope when the change is self-explanatory.
+- Write concise, lowercase descriptions in the imperative mood without trailing
+  periods.
+- Explain the rationale in the commit body when necessary.
 - Do not commit or push changes unless explicitly requested.
 - Do not overwrite or revert unrelated user changes.
 
