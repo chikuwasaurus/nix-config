@@ -7,10 +7,10 @@ the other components are managed by `nix-hazkey`.
 
 ## Keybindings
 
-| Key | Action |
-|---|---|
-| Ctrl+N | Select the next candidate |
-| Ctrl+P | Select the previous candidate |
+| Key    | Action                                       |
+| ------ | -------------------------------------------- |
+| Ctrl+N | Select the next candidate                    |
+| Ctrl+P | Select the previous candidate                |
 | Ctrl+R | Convert to fullwidth alphanumeric characters |
 
 All other default keybindings are preserved.

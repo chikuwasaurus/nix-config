@@ -13,22 +13,22 @@ This setup uses:
 
 Supported configurations:
 
-| Configuration            | Platform        | Architecture     |
-| ------------------------ | --------------- | ---------------- |
-| `beelink`                | NixOS           | `x86_64-linux`   |
-| `mac-mini`               | macOS           | `aarch64-darwin` |
-| `macbook-air`            | macOS           | `aarch64-darwin` |
+| Configuration | Platform | Architecture     |
+| ------------- | -------- | ---------------- |
+| `beelink`     | NixOS    | `x86_64-linux`   |
+| `mac-mini`    | macOS    | `aarch64-darwin` |
+| `macbook-air` | macOS    | `aarch64-darwin` |
 
 ## Repository layout
 
-| Path | What belongs here |
-| ---- | ----------------- |
-| `flake.nix` | Inputs, host outputs, and development tooling |
-| `hosts/<name>/` | Host identity, platform, state version, and module selection |
-| `modules/common/`, `modules/nixos/`, `modules/darwin/` | Shared and platform-specific system settings |
-| `home/common/`, `home/linux/`, `home/darwin/` | Shared and platform-specific Home Manager settings |
-| `dotfiles/` | Native application configuration |
-| `packages/` | Local Nix packages |
+| Path                                                   | What belongs here                                            |
+| ------------------------------------------------------ | ------------------------------------------------------------ |
+| `flake.nix`                                            | Inputs, host outputs, and development tooling                |
+| `hosts/<name>/`                                        | Host identity, platform, state version, and module selection |
+| `modules/common/`, `modules/nixos/`, `modules/darwin/` | Shared and platform-specific system settings                 |
+| `home/common/`, `home/linux/`, `home/darwin/`          | Shared and platform-specific Home Manager settings           |
+| `dotfiles/`                                            | Native application configuration                             |
+| `packages/`                                            | Local Nix packages                                           |
 
 To add a machine, add a directory under `hosts/`, select its system and
 Home Manager modules there, and register its output in `flake.nix`. To add an

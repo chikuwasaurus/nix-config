@@ -7,17 +7,17 @@ Automatically synchronize the [notes](https://github.com/chikuwasaurus/notes) ac
 The synchronization service is managed through Home Manager and supports both
 Linux and macOS.
 
-| Setting | Value |
-|---|---|
-| Command | `notes-sync` |
-| Interval | 5 minutes |
-| Automatic commit | Enabled |
-| Automatic pull | Enabled |
-| Automatic push | Enabled |
-| Pull strategy | Rebase |
-| Conflict resolution | Manual |
-| Force push | Disabled |
-| Concurrent execution | Prevented |
+| Setting              | Value        |
+| -------------------- | ------------ |
+| Command              | `notes-sync` |
+| Interval             | 5 minutes    |
+| Automatic commit     | Enabled      |
+| Automatic pull       | Enabled      |
+| Automatic push       | Enabled      |
+| Pull strategy        | Rebase       |
+| Conflict resolution  | Manual       |
+| Force push           | Disabled     |
+| Concurrent execution | Prevented    |
 
 ## Synchronization Workflow
 
