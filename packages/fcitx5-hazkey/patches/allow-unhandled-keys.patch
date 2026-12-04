@@ -1,0 +1,14 @@
+diff --git a/fcitx5-hazkey/src/hazkey_state.cpp b/fcitx5-hazkey/src/hazkey_state.cpp
+index f1e0ad4..96f2ddf 100644
+--- a/fcitx5-hazkey/src/hazkey_state.cpp
++++ b/fcitx5-hazkey/src/hazkey_state.cpp
+@@ -110,7 +110,8 @@ void HazkeyState::noPreeditKeyEvent(KeyEvent& event) {
+                 setHiraganaAUX();
+             } else {
+                 reset();
+-                return event.filter();
++                // Allow unhandled keys to reach other Fcitx5 addons.
++                return;
+             }
+             break;
+     }
