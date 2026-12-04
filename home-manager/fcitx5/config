@@ -19,10 +19,6 @@ EnumerateGroupBackwardKeys=
 PrevPage=
 # Fallback Next page
 NextPage=
-# Fallback Previous Candidate
-PrevCandidate=
-# Fallback Next Candidate
-NextCandidate=
 # Toggle embedded preedit
 TogglePreedit=
 # Time limit in milliseconds for triggering modifier key shortcuts
@@ -37,6 +33,16 @@ TogglePreedit=
 
 [Hotkey/DeactivateKeys]
 0=Super+Super_L
+
+[Hotkey/PrevCandidate]
+0=Control+P
+1=Control+B
+2=Shift+Tab
+
+[Hotkey/NextCandidate]
+0=Control+N
+1=Control+F
+2=Tab
 
 # [Behavior]
 # Activate input method by default
@@ -73,4 +79,3 @@ TogglePreedit=
 # ShowPreeditForPassword=False
 # Interval of saving user data in minutes
 # AutoSavePeriod=30
-
