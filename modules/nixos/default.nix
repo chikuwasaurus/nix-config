@@ -17,6 +17,7 @@
     ./flatpak.nix
     ./fonts.nix
     ./keyd.nix
+    ./networking.nix
   ];
 
   nix = {
@@ -65,11 +66,6 @@
   programs.vim = {
     enable = true;
     defaultEditor = true;
-  };
-
-  services = {
-    openssh.enable = true;
-    tailscale.enable = true;
   };
 
   virtualisation.podman = {
