@@ -8,6 +8,7 @@
 {
   imports = [
     ./desktop.nix
+    ./dictation.nix
     ./fcitx5.nix
     ./firefox.nix
     ./keyd.nix
@@ -18,14 +19,6 @@
 
     # Packages that should be installed to the user profile.
     packages =
-      let
-        speech-cpp = pkgs.callPackage ../../packages/speech-cpp {
-          src = inputs.speech-cpp;
-        };
-        haas-dictate = pkgs.callPackage ../../packages/haas-dictate {
-          inherit speech-cpp;
-        };
-      in
       with pkgs;
       [
         # GTK 3/4 Applications theme
@@ -43,10 +36,6 @@
         gtk3
         podman-compose
         wl-clipboard
-
-        # Dictation
-        haas-dictate
-        speech-cpp
 
         # OCR
         grim

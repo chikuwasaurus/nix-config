@@ -31,7 +31,6 @@
 
   xdg = {
     configFile = {
-      "haas".source = mkDotfileLink "haas";
       "hypr".source = mkDotfileLink "hypr";
       "luciole".source = mkDotfileLink "luciole";
       "noctalia".source = mkDotfileLink "noctalia";
@@ -65,7 +64,6 @@
           mkDesktopEntry inputs.mitos.packages.${pkgs.stdenv.hostPlatform.system}.default "Mitos"
             "local.mitos";
         "applications/journal.desktop".source = mkDesktopEntry journal "journal" "local.journal";
-        "noctalia/plugins/haas-dictation".source = mkDotfileLink "noctalia/plugins/haas-dictation";
       };
 
     mimeApps = {
