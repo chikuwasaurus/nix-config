@@ -67,6 +67,13 @@
     };
 
     CustomUserPreferences = {
+      NSGlobalDomain = {
+        NSUserKeyEquivalents = {
+          # Disable the legacy emoji picker shortcut (Commnad + Control + Space)
+          "Emoji & Symbols" = "\\0";
+        };
+      };
+
       "com.apple.symbolichotkeys" = {
         AppleSymbolicHotKeys = {
           # 28 = Save picture of screen as a file (Shift + Command + 3)
