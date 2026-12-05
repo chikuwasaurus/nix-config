@@ -188,8 +188,8 @@
         };
       };
       "com.apple.inputmethod.Kotoeri" = {
-        JIMPrefLiveConversionKey = false; # Disable Live Conversion for the Japanese input method.
-        JIMPrefPredictiveCandidateKey = false; # Disable predictive candidates in the Japanese input method's candidate window.
+        JIMPrefLiveConversionKey = true; # Enable Live Conversion for the Japanese input method.
+        JIMPrefPredictiveCandidateKey = true; # Enable predictive candidates in the Japanese input method's candidate window.
       };
       "com.apple.finder" = {
         QuitMenuItem = true; # Allow quitting Finder; when quit, it disappears from ⌘Tab.
