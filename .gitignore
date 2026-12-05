@@ -104,6 +104,7 @@ tmbootpicker.efi
 !**/keyd/app.conf
 
 # luciole
+**/luciole/colors.toml
 **/luciole/settings.toml
 **/luciole/.settings.toml.lock
 
