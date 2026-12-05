@@ -112,10 +112,10 @@ tmbootpicker.efi
 
 # omniwm
 **/omniwm/*
-!**/omniwm/settings.toml
+!**/omniwm/settings.luau
 !**/omniwm/shell/
 **/omniwm/shell/*
-!**/omniwm/shell/shell.toml
+!**/omniwm/shell/shell.luau
 
 # qt6ct
 **/qt6ct/colors/*
