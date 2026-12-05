@@ -203,11 +203,11 @@ local settings: OmniWMSettings = {
     },
     hotkeys = {
         {
-            binding = "Control+Command+Space",
+            binding = "Unassigned",
             id = "toggleScratchpad.1",
         },
         {
-            binding = "Control+Shift+Command+Space",
+            binding = "Unassigned",
             id = "assignFocusedWindowToScratchpad.1",
         },
         {

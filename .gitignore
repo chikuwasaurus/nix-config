@@ -112,6 +112,7 @@ tmbootpicker.efi
 
 # omniwm
 **/omniwm/*
+!**/omniwm/init.luau
 !**/omniwm/settings.luau
 !**/omniwm/shell/
 **/omniwm/shell/*
