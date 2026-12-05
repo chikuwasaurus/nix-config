@@ -1,6 +1,6 @@
 # https://github.com/yazi-rs/plugins/tree/main/vcs-files.yazi
 [[mgr.prepend_keymap]]
-on = ["g", "c"]
+on = ["g", "s"]
 run = "plugin vcs-files"
 desc = "Show Git file changes"
 
@@ -44,3 +44,53 @@ desc = "Paste yanked system clipboard files"
 on = "C"
 run = "plugin compress"
 desc = "Compress selected files"
+
+# https://github.com/yazi-rs/plugins/tree/main/smart-enter.yazi
+[[mgr.prepend_keymap]]
+on = "l"
+run = "plugin smart-enter"
+desc = "Enter the directory or open the file"
+
+[[mgr.prepend_keymap]]
+on = "<Right>"
+run = "plugin smart-enter"
+desc = "Enter the directory or open the file"
+
+# https://github.com/yazi-rs/plugins/tree/main/smart-paste.yazi
+[[mgr.prepend_keymap]]
+on = "p"
+run = "plugin smart-paste"
+desc = "Paste into the hovered directory or CWD"
+
+# https://github.com/yazi-rs/plugins/tree/main/toggle-pane.yazi
+[[mgr.prepend_keymap]]
+on = "T"
+run = "plugin toggle-pane max-preview"
+desc = "Maximize or restore the preview pane"
+
+[[mgr.prepend_keymap]]
+on = "<A-p>"
+run = "plugin toggle-pane min-preview"
+desc = "Show or hide the preview pane"
+
+[[mgr.prepend_keymap]]
+on = "<A-h>"
+run = "plugin toggle-pane min-parent"
+desc = "Show or hide the parent pane"
+
+# https://github.com/yazi-rs/plugins/tree/main/chmod.yazi
+[[mgr.prepend_keymap]]
+on = ["c", "m"]
+run = "plugin chmod"
+desc = "Change permissions of selected files"
+
+# https://github.com/yazi-rs/plugins/tree/main/zoom.yazi
+[[mgr.prepend_keymap]]
+on = ["z", "i"]
+run = "plugin zoom 1"
+desc = "Zoom in hovered file"
+
+[[mgr.prepend_keymap]]
+on = ["z", "o"]
+run = "plugin zoom -1"
+desc = "Zoom out hovered file"

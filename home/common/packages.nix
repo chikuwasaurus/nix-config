@@ -38,6 +38,7 @@ with pkgs;
   gping
   # helix
   hyperfine
+  imagemagick
   jq
   jujutsu
   jjui
