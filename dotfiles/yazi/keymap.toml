@@ -21,6 +21,11 @@ on = ["g", "i"]
 run = "shell --block -- lazygit"
 desc = "Open lazygit"
 
+[[mgr.prepend_keymap]]
+on = ["g", "n"]
+run = "cd ~/nix-config"
+desc = "Go to nix-config"
+
 # https://github.com/XYenon/clipboard.yazi
 # Copy yanked files to the system clipboard
 [[mgr.prepend_keymap]]
