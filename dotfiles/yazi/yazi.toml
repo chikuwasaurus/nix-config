@@ -8,7 +8,7 @@ ratio = [1, 3, 4]
 # https://yazi-rs.github.io/docs/configuration/yazi/#opener
 [opener]
 image = [
-  { run = "firefox %s1", orphan = true, desc = "Open image in Firefox", for = "linux" },
+  { run = "xdg-open %s1", orphan = true, desc = "Open image", for = "linux" },
 ]
 
 [open]

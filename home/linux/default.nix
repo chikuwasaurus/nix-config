@@ -26,6 +26,7 @@
         emacs-pgtk
         glib
         goldendict-ng
+        loupe
         wl-clipboard
       ]
       ++ (with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [

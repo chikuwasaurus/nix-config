@@ -81,7 +81,12 @@
 
     mimeApps = {
       enable = true;
-      defaultApplications."text/plain" = "Mitos.desktop";
+      defaultApplicationPackages = [
+        inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
+        pkgs.loupe
+        inputs.mitos.packages.${pkgs.stdenv.hostPlatform.system}.default
+        pkgs.firefox
+      ];
     };
   };
 
