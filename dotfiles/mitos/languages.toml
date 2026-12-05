@@ -16,6 +16,9 @@ args = [
 [language-server.vscode-json-language-server.config.json.keepLines]
 enable = true
 
+[language-server.luau.config.luau-lsp.platform]
+type = "standard"
+
 [[language]]
 name = "markdown"
 comment-tokens = ["-", ">", "- [ ]"]

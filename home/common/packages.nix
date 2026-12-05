@@ -48,6 +48,8 @@ with pkgs;
   less
   lua
   lua-language-server
+  luau
+  luau-lsp
   markdown-oxide
   marksman
   mdcat
@@ -70,6 +72,7 @@ with pkgs;
   shellcheck
   shfmt
   starship
+  stylua
   tlrc
   tombi
   tree
