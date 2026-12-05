@@ -75,7 +75,6 @@ with pkgs;
   uv
   vscode-json-languageserver
   xh
-  yazi
   yq-go
   zoxide
   zsh

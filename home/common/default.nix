@@ -52,6 +52,11 @@
       enable = true;
       package = inputs.helix.packages.${pkgs.stdenv.hostPlatform.system}.default;
     };
+
+    yazi = {
+      enable = true;
+      package = inputs.yazi.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    };
   };
 
   xdg = {

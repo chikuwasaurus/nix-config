@@ -40,3 +40,8 @@ desc = "Yank selected files (cut)"
 on = "<C-p>"
 run = ["plugin pkg-clipboard -- --action=paste"]
 desc = "Paste yanked system clipboard files"
+
+[[mgr.prepend_keymap]]
+on = "C"
+run = "plugin compress"
+desc = "Compress selected files"
