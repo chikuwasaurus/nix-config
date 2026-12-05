@@ -545,6 +545,9 @@ action = "overview-open"
 # [animation.dialogs]
 # dim = 0.3
 
+[animation.scratchpad]
+enabled = false
+
 # Darken the output below a launcher while it is visible:
 # [[layer_rule]]
 # match.namespace = "^vicinae$"
