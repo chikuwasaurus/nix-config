@@ -203,11 +203,11 @@ local settings: OmniWMSettings = {
     },
     hotkeys = {
         {
-            binding = "Unassigned",
+            binding = "Control+Command+Space",
             id = "toggleScratchpad.1",
         },
         {
-            binding = "Unassigned",
+            binding = "Control+Shift+Command+Space",
             id = "assignFocusedWindowToScratchpad.1",
         },
         {
@@ -1287,7 +1287,9 @@ local settings: OmniWMSettings = {
         mode = "macOS",
     },
     scratchpads = {
-        labels = {},
+        labels = {
+            ["1"] = "journal",
+        },
     },
     shellPermissions = {
         programs = {},
