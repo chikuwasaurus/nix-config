@@ -16,8 +16,23 @@ args = [
 [language-server.vscode-json-language-server.config.json.keepLines]
 enable = true
 
-[language-server.luau.config.luau-lsp.platform]
-type = "standard"
+[language-server.luau]
+command = "sh"
+args = [
+  "-c",
+  '''
+  definitions="${XDG_CONFIG_HOME:-$HOME/.config}/omniwm/omniwm-config.d.luau"
+
+  set -- lsp --flag:LuauSolverV2=true
+
+  if [ -f "$definitions" ]; then
+    set -- "$@" "--definitions:@omniwm=$definitions"
+  fi
+
+  exec luau-lsp "$@"
+  ''',
+]
+config.luau-lsp.platform.type = "standard"
 
 [[language]]
 name = "markdown"
