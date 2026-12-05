@@ -3,10 +3,10 @@ center = ["taskbar"]
 concave_edge_corners = false
 end = [
   # "haas-dictation",
+  "privacy",
   "media",
   "tray",
   "caffeine",
-  "privacy",
   "notifications",
   "ocr",
   "screenshot",
@@ -164,6 +164,14 @@ enabled = false
 [shell.greeter_sync]
 auto_sync = true
 privilege_command = "pkexec"
+
+[shell.launcher.dmenu.entry.caffeine]
+label = "Caffeine"
+prefix = "caffeine"
+glyph = "coffee"
+global = true
+command = "printf 'Toggle Caffeine\\n'"
+exec = "noctalia msg caffeine-toggle"
 
 [shell.launcher.providers.panels]
 global = true
