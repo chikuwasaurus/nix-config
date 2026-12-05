@@ -1,3 +1,8 @@
 #:schema https://developers.openai.com/codex/config-schema.json
 
 model_reasoning_effort = "medium"
+
+[tui]
+notifications = true
+# Send notifications regardless of terminal focus.
+notification_condition = "always"
