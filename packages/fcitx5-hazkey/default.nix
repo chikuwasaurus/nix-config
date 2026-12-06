@@ -23,6 +23,7 @@ stdenv.mkDerivation rec {
   patches = [
     ./patches/custom-keybindings.patch
     ./patches/allow-unhandled-keys.patch
+    ./patches/preedit-cursor.patch
   ];
 
   nativeBuildInputs = [

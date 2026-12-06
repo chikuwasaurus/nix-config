@@ -1,0 +1,14 @@
+diff --git a/fcitx5-hazkey/src/hazkey_preedit.cpp b/fcitx5-hazkey/src/hazkey_preedit.cpp
+index f8d72b4..30db013 100644
+--- a/fcitx5-hazkey/src/hazkey_preedit.cpp
++++ b/fcitx5-hazkey/src/hazkey_preedit.cpp
+@@ -42,6 +42,10 @@ void HazkeyPreedit::setMultiSegmentPreedit(std::vector<std::string> &texts,
+             preedit.append(texts[i], TextFormatFlag::Underline);
+         }
+     }
++    // Place the caret at the end of plain/live preedit.
++    if (cursorSegment < 0) {
++        preedit.setCursor(preedit.textLength());
++    }
+     setPreedit(preedit);
+ }
