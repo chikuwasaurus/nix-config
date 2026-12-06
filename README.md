@@ -241,6 +241,232 @@ just check
 
        Remove the installation USB drive when the machine restarts.
 
+### Security Key
+
+A
+[Yubico Security Key C NFC](https://www.yubico.com/product/security-key-series/security-key-c-nfc/)
+is used for WebAuthn passkeys, SSH authentication, and PAM authentication.
+
+The security key is optional and is not required to install or use NixOS.
+Keep authentication credentials outside the repository and the Nix store.
+
+The LED flashes when user presence is required. Some commands may wait
+for a touch without displaying a prompt.
+
+#### Initial Setup
+
+1. Connect the security key.
+
+2. Verify that the device is recognized.
+
+   ```sh
+   ykman info
+   fido2-token -L
+   ```
+
+3. Set the FIDO2 PIN if one has not already been configured.
+
+   ```sh
+   ykman fido access change-pin
+   ```
+
+#### Passkeys
+
+Register the security key as a passkey through the browser on
+WebAuthn-compatible services.
+
+Select the hardware security key when prompted, enter the FIDO2 PIN,
+and touch the security key when its LED flashes.
+
+No additional system configuration or SSH key generation is required.
+
+#### SSH Authentication
+
+Generate a resident SSH key with PIN verification enabled.
+
+```sh
+ssh-keygen \
+  -t ed25519-sk \
+  -O resident \
+  -O verify-required \
+  -C "security-key"
+```
+
+Enter the FIDO2 PIN and touch the security key when its LED flashes.
+The SSH key file passphrase may be left empty.
+
+This generates the following files by default:
+
+| Path                       | Description                        |
+| -------------------------- | ---------------------------------- |
+| `~/.ssh/id_ed25519_sk`     | Key handle and associated metadata |
+| `~/.ssh/id_ed25519_sk.pub` | Public key                         |
+
+The private key is protected by the security key and cannot be exported.
+
+Display the public key:
+
+```sh
+cat ~/.ssh/id_ed25519_sk.pub
+```
+
+Register it as an authentication key in
+[GitHub SSH and GPG keys](https://github.com/settings/keys).
+
+Verify the registered key. Use the path you chose if you saved it under
+a different name.
+
+```sh
+ssh -T -F none -o IdentitiesOnly=yes -o IdentityAgent=none \
+  -o IdentityFile=none -i ~/.ssh/id_ed25519_sk git@github.com
+```
+
+SSH keys are independent of WebAuthn passkeys and must be registered
+separately.
+
+#### SSH Key Recovery
+
+After reinstalling NixOS, retrieve the existing resident SSH key
+instead of generating a new one.
+
+```sh
+mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+
+cd ~/.ssh
+ssh-keygen -K
+```
+
+Enter the FIDO2 PIN when prompted.
+
+The recovered files are typically named:
+
+- `id_ed25519_sk_rk`
+- `id_ed25519_sk_rk.pub`
+
+The recovered files are not discovered automatically by OpenSSH.
+If no existing files use the default names, rename them:
+
+```sh
+mv -i id_ed25519_sk_rk id_ed25519_sk
+mv -i id_ed25519_sk_rk.pub id_ed25519_sk.pub
+```
+
+Do not overwrite existing keys.
+
+Verify the recovered key. If you renamed it, use its new path after `-i`.
+
+```sh
+ssh -T -F none -o IdentitiesOnly=yes -o IdentityAgent=none \
+  -o IdentityFile=none -i ~/.ssh/id_ed25519_sk_rk git@github.com
+```
+
+The recovered public key does not need to be registered with GitHub again.
+
+Only `~/.ssh/config` is managed by this repository.
+Keep the generated SSH key files local.
+
+#### PAM Authentication
+
+The system uses [pam-u2f](https://github.com/Yubico/pam-u2f) for
+FIDO2 authentication.
+
+The authorization mapping (`/etc/u2f_keys`) is provisioned manually
+to keep it outside the public repository and the Nix store.
+
+1. Enroll the security key as the regular user.
+
+   ```sh
+   mapping=$(mktemp)
+   pamu2fcfg > "$mapping"
+   ```
+
+   Touch the security key when its LED flashes.
+
+   The command may wait for a touch without displaying a prompt.
+   If the touch times out, the command may fail with `FIDO_ERR_RX`.
+
+   Make sure enrollment succeeds before continuing.
+
+2. Install the authorization mapping.
+
+   ```sh
+   test -s "$mapping" &&
+     sudo test ! -e /etc/u2f_keys &&
+     sudo install -o root -g root -m 600 "$mapping" /etc/u2f_keys
+   ```
+
+   This step must not overwrite an existing mapping.
+
+   Remove the temporary file:
+
+   ```sh
+   rm "$mapping"
+   ```
+
+3. Verify authentication.
+
+   Keep a root shell open while testing authentication in another terminal.
+
+   ```sh
+   sudo -k
+   sudo whoami
+   ```
+
+   Verify that security key authentication requires a physical touch
+   without prompting for the FIDO2 PIN.
+
+   Disconnect the security key and repeat the test to verify
+   password fallback.
+
+Back up `/etc/u2f_keys` in a secure location.
+After reinstalling NixOS, restore the mapping or re-enroll the security key.
+Re-enrollment may be required if the hostname changes.
+
+##### Add a backup key
+
+1. Disconnect the primary key and connect only the backup key. As the
+   regular user, enroll it without the username prefix.
+
+   ```sh
+   pamu2fcfg -n
+   ```
+
+   Touch the backup key when its LED flashes. Continue once enrollment succeeds
+   and prints a credential starting with `:`.
+
+2. Keep a root shell open and run `sudoedit /etc/u2f_keys`. Find the line
+   beginning with your username followed by `:`. Append the entire new
+   credential, including its leading `:`, to the end of that same line.
+   Keep the primary credential and any other users' lines intact.
+
+3. With only the backup key connected, run the following in another terminal.
+
+   ```sh
+   sudo -k
+   sudo whoami
+   ```
+
+   Confirm it prints `root` after you touch the backup key. If sudo prompts
+   for your password, the backup key has not been verified.
+
+#### Security Considerations
+
+- Keep SSH key handles and PAM authorization mappings outside the repository.
+- Do not reuse the FIDO2 PIN as a system password.
+- Touch-only PAM authentication verifies user presence, not user identity.
+- Lock the session before leaving the machine unattended.
+- Register a separate backup security key.
+- Do not reset FIDO2 unless all existing credentials can be replaced.
+
+#### References
+
+- [Yubico pam-u2f documentation](https://developers.yubico.com/pam-u2f/)
+
+- [pamu2fcfg manual](https://developers.yubico.com/pam-u2f/Manuals/pamu2fcfg.1.html)
+
+- [OpenSSH ssh-keygen manual](https://man.openbsd.org/ssh-keygen)
+
 ### Daily Usage
 
 - Build and apply NixOS system and Home Manager changes:
