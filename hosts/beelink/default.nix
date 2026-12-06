@@ -24,6 +24,8 @@
     loader.efi.canTouchEfiVariables = true;
   };
 
+  hardware.graphics.enable = true;
+
   home-manager.users.${username}.imports = [
     ../../home/common
     ../../home/linux
