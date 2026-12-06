@@ -35,7 +35,9 @@
     file = {
       ".codex/AGENTS.md".source = mkDotfileLink "codex/AGENTS.md";
       ".codex/review.config.toml".source = mkDotfileLink "codex/review.config.toml";
-      ".ssh".source = mkDotfileLink "ssh";
+      # Link only the configuration file to keep SSH credentials
+      # and runtime state outside the repository.
+      ".ssh/config".source = mkDotfileLink "ssh/config";
     };
   };
 
