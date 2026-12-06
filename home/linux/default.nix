@@ -25,8 +25,9 @@
         bubblewrap # Sandbox for Codex
         emacs-pgtk
         glib
-        goldendict-ng
-        loupe
+        mpv
+        swayimg
+        tdf
         wl-clipboard
       ]
       ++ (with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [

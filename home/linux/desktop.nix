@@ -83,12 +83,128 @@
 
     mimeApps = {
       enable = true;
+      # Nix packages
       defaultApplicationPackages = [
         inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
-        pkgs.loupe
         inputs.mitos.packages.${pkgs.stdenv.hostPlatform.system}.default
         pkgs.firefox
       ];
+
+      # Include both the MIME types declared by Flatpak apps and their canonical names.
+      defaultApplications =
+        lib.genAttrs [
+          "image/apng"
+          "image/avif"
+          "image/bmp"
+          "image/gif"
+          "image/heic"
+          "image/heif"
+          "image/jp2"
+          "image/jpeg"
+          "image/jxl"
+          "image/png"
+          "image/qoi"
+          "image/svg+xml"
+          "image/svg+xml-compressed"
+          "image/tiff"
+          "image/vnd.microsoft.icon"
+          "image/vnd.ms-dds"
+          "image/webp"
+          "image/x-dds"
+          "image/x-exr"
+          "image/x-jp2-codestream"
+          "image/x-portable-anymap"
+          "image/x-portable-bitmap"
+          "image/x-portable-graymap"
+          "image/x-portable-pixmap"
+          "image/x-qoi"
+          "image/x-tga"
+          "image/x-win-bitmap"
+          "image/x-xbitmap"
+          "image/x-xpixmap"
+        ] (_: "org.gnome.Loupe.desktop")
+        // lib.genAttrs [
+          "application/vnd.ms-asf"
+          "audio/x-ms-asx"
+          "video/3gp"
+          "video/3gpp"
+          "video/3gpp2"
+          "video/divx"
+          "video/dv"
+          "video/fli"
+          "video/flv"
+          "video/matroska"
+          "video/mp2t"
+          "video/mp4"
+          "video/mp4v-es"
+          "video/mpeg"
+          "video/mpeg-system"
+          "video/msvideo"
+          "video/ogg"
+          "video/quicktime"
+          "video/vivo"
+          "video/vnd.avi"
+          "video/vnd.divx"
+          "video/vnd.mpegurl"
+          "video/vnd.rn-realvideo"
+          "video/vnd.vivo"
+          "video/webm"
+          "video/x-anim"
+          "video/x-avi"
+          "video/x-flc"
+          "video/x-fli"
+          "video/x-flic"
+          "video/x-flv"
+          "video/x-m4v"
+          "video/x-matroska"
+          "video/x-mjpeg"
+          "video/x-mpeg"
+          "video/x-mpeg2"
+          "video/x-ms-asf"
+          "video/x-ms-asf-plugin"
+          "video/x-ms-asx"
+          "video/x-ms-wm"
+          "video/x-ms-wmv"
+          "video/x-ms-wvx"
+          "video/x-msvideo"
+          "video/x-nsv"
+          "video/x-ogm+ogg"
+          "video/x-theora"
+          "video/x-theora+ogg"
+        ] (_: "org.gnome.Showtime.desktop")
+        // lib.genAttrs [
+          "audio/aac"
+          "audio/flac"
+          "audio/mp2"
+          "audio/mp4"
+          "audio/mpeg"
+          "audio/vnd.wave"
+          "audio/wav"
+          "audio/x-aac"
+          "audio/x-aiff"
+          "audio/x-ape"
+          "audio/x-flac"
+          "audio/x-m4a"
+          "audio/x-m4b"
+          "audio/x-mp1"
+          "audio/x-mp2"
+          "audio/x-mp3"
+          "audio/x-mpeg"
+          "audio/x-mpegurl"
+          "audio/x-mpg"
+          "audio/x-opus+ogg"
+          "audio/x-pn-aiff"
+          "audio/x-pn-au"
+          "audio/x-pn-wav"
+          "audio/x-speex"
+          "audio/x-vorbis"
+          "audio/x-vorbis+ogg"
+          "audio/x-wavpack"
+        ] (_: "org.gnome.Decibels.desktop")
+        // {
+          "application/pdf" = "org.gnome.Papers.desktop";
+          "application/epub+zip" = "com.github.johnfactotum.Foliate.desktop";
+        };
     };
   };
 

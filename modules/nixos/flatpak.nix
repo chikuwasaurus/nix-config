@@ -40,6 +40,13 @@ in
         "com.obsproject.Studio"
         "net.ankiweb.Anki"
         "md.obsidian.Obsidian"
+        "com.ktechpit.omnidict"
+        "com.github.johnfactotum.Foliate"
+        "org.gnome.Papers"
+        "org.gnome.Loupe"
+        "org.gnome.Showtime"
+        "org.gnome.Decibels"
+        "org.gnome.Calculator"
       ]
       ++ fromRemote "flatpark" [
         "dev.tabularis.Tabularis"
