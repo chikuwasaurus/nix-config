@@ -23,7 +23,7 @@ desc = "Open lazygit"
 
 [[mgr.prepend_keymap]]
 on = ["g", "n"]
-run = "cd ~/nix-config"
+run = "cd ~/Projects/nix-config"
 desc = "Go to nix-config"
 
 # https://github.com/XYenon/clipboard.yazi
