@@ -5,8 +5,12 @@ require("git"):setup {
 }
 
 -- https://github.com/Rolv-Apneseth/starship.yazi
-require("starship"):setup()
-
+require("starship"):setup({
+	config_file = (os.getenv("XDG_CONFIG_HOME")
+				or os.getenv("HOME") .. "/.config")
+			.. "/yazi/starship.toml",
+	show_right_prompt = true
+})
 -- https://github.com/yazi-rs/plugins/tree/main/full-border.yazi
 require("full-border"):setup()
 
