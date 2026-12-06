@@ -17,8 +17,9 @@
     ./flatpak.nix
     ./fonts.nix
     ./keyd.nix
-    ./networking.nix
     ./nix.nix
+    ./networking.nix
+    ./yubikey.nix
   ];
 
   time.timeZone = "Asia/Tokyo";
