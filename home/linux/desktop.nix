@@ -20,6 +20,8 @@
 
       gtk3 # Provides gtk-launch for Umbriel keybindings.
 
+      xrdb # Load X11 resources for HiDPI scaling under XWayland.
+
       # Noctalia region OCR
       grim
       slurp
@@ -93,5 +95,13 @@
   systemd.user.sessionVariables = {
     # Set the Qt platform theme for systemd user services such as XDG portals.
     QT_QPA_PLATFORMTHEME = "qt6ct";
+  };
+
+  # Generate ~/.Xresources with X11 DPI settings.
+  # Keep the DPI in sync with the display scale configured in [output]
+  # in dotfiles/umbriel/config.toml (96 DPI * 2.0 = 192 DPI).
+  xresources.properties = {
+    # Prevent undersized Fcitx5 candidate windows under XWayland.
+    "Xft.dpi" = 192;
   };
 }

@@ -24,13 +24,23 @@ files = ["noctalia.toml"]
 # https://docs.noctalia.dev/umbriel/configuration/#general
 #
 [general]
-autostart = ["ghostty", "gtk-launch Mitos ~/Projects/nix-config", "firefox", "chatgpt"]
-# xwayland = false
+autostart = [
+  # Fcitx5's X11 candidate window reads Xft.dpi from Xresources.
+  # Umbriel publishes Xft/DPI through XSETTINGS.
+  # xrdb uses the DISPLAY set by Umbriel to load Xft.dpi into its XWayland server.
+  # Home Manager generates ~/.Xresources from xresources.properties in home/linux/desktop.nix.
+  "xrdb -merge ~/.Xresources",
+  "ghostty",
+  "gtk-launch Mitos ~/Projects/nix-config",
+  "firefox",
+  "chatgpt",
+]
+xwayland = true
 # Sharp X11 apps and games on scaled outputs; they see physical resolutions.
-# xwayland_native_resolution = true
+xwayland_native_resolution = true
 # Umbriel announces the X11 interface scale and cursor theme through XSETTINGS.
 # Turn this off to run your own manager, such as xsettingsd.
-# xwayland_xsettings = false
+xwayland_xsettings = true
 # Select the monitor X11 games use as primary, using a connector or monitor identity from `umbriel outputs`.
 # xwayland_primary_output = "DP-1"
 # NVIDIA outputs without explicit synchronization wait for GPU rendering by default.
@@ -76,6 +86,7 @@ autostart = ["ghostty", "gtk-launch Mitos ~/Projects/nix-config", "firefox", "ch
 # sdr_gamut = "srgb" # Map untagged SDR into the panel gamut; "native" stages no mapping.
 
 [output.DP-5]
+# Keep Xft.dpi in home/linux/desktop.nix in sync with this scale.
 scale = 2
 
 # ==============================================================================
