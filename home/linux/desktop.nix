@@ -87,12 +87,17 @@
       defaultApplicationPackages = [
         inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
         inputs.mitos.packages.${pkgs.stdenv.hostPlatform.system}.default
-        pkgs.firefox
       ];
 
       # Include both the MIME types declared by Flatpak apps and their canonical names.
       defaultApplications =
         lib.genAttrs [
+          "text/html"
+          "application/xhtml+xml"
+          "x-scheme-handler/http"
+          "x-scheme-handler/https"
+        ] (_: "google-chrome.desktop")
+        // lib.genAttrs [
           "image/apng"
           "image/avif"
           "image/bmp"
