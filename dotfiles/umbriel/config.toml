@@ -218,7 +218,7 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 # Applications and session
 "Mod+Return" = { action = "spawn ghostty", repeat = false }
 "Mod+Space" = "spawn noctalia msg panel-toggle launcher"
-"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+W" = { action = "window-close", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 "Mod+Ctrl+V" = { action = "spawn gtk-launch Mitos ~/Projects", repeat = false }
@@ -291,7 +291,7 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 # "Mod+Shift+Period" = "window-consume-or-expel-right"
 # Needs layout.mode = "dwindle".
 # "Mod+Alt+T" = "layout-toggle-split"
-"Mod+W" = { action = "column-toggle-tabbed", repeat = false }
+"Mod+Shift+W" = { action = "column-toggle-tabbed", repeat = false }
 "Mod+Alt+Right" = "column-focus-tab-next"
 "Mod+Alt+Left" = "column-focus-tab-previous"
 "Mod+WheelUp" = "window-focus-left"
