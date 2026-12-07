@@ -66,6 +66,10 @@
         journal = pkgs.callPackage ../../packages/journal { };
         # Preserve upstream desktop entries and assign distinct Wayland app IDs
         # to TUI applications for correct taskbar icons in Noctalia.
+        #
+        # Disable client-provided Wayland icons so Noctalia uses
+        # the desktop entry icons instead.
+        # See noctalia-dev/umbriel#997 and noctalia-dev/noctalia#5651.
         mkDesktopEntry =
           package: name: appId:
           pkgs.runCommand "${name}.desktop" { } ''
@@ -73,7 +77,7 @@
               -e '/^StartupWMClass=/d' \
               -e 's/^\[Desktop Entry\]$/&\nStartupWMClass=${appId}/' \
               -e 's/^Terminal=.*/Terminal=false/' \
-              -e 's|^Exec=|Exec=${lib.getExe ghostty} --class=${appId} -e |' \
+              -e 's|^Exec=|Exec=${lib.getExe' pkgs.coreutils "env"} GDK_WAYLAND_DISABLE=xdg_toplevel_icon_manager_v1 ${lib.getExe ghostty} --class=${appId} -e |' \
               ${package}/share/applications/${name}.desktop > "$out"
           '';
       in
