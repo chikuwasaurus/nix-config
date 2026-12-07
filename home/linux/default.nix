@@ -47,6 +47,10 @@
       package = inputs.ghostty.packages.${pkgs.stdenv.hostPlatform.system}.default;
     };
 
+    google-chrome = {
+      enable = true;
+    };
+
     zed-editor.enable = true;
   };
 }

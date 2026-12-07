@@ -43,6 +43,7 @@
       "firefox"
       "flashspace"
       "ghostty"
+      "google-chrome"
       "herdr-app"
       "karabiner-elements"
       "logi-options+"
