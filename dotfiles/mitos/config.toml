@@ -68,5 +68,5 @@ s = { label = "Scooter", command = [
 "A-]" = "preview_scroll_up"
 
 [theme]
-dark = "catppuccin_mocha"
-light = "catppuccin_mocha"
+dark = "catppuccin_mocha_custom"
+light = "catppuccin_mocha_custom"

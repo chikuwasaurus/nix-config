@@ -1,0 +1,6 @@
+inherits = "catppuccin_mocha"
+
+"ui.diagnostic.inline.hint" = "overlay0"  # teal
+"ui.diagnostic.inline.info" = "overlay0"  # sky
+"ui.diagnostic.inline.warning" = "yellow"  # yerllow
+"ui.diagnostic.inline.error" = "red"  # red
