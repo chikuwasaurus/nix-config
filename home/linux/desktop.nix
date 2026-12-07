@@ -62,6 +62,7 @@
 
     dataFile =
       let
+        ghostty = inputs.ghostty.packages.${pkgs.stdenv.hostPlatform.system}.default;
         journal = pkgs.callPackage ../../packages/journal { };
         # Preserve upstream desktop entries and assign distinct Wayland app IDs
         # to TUI applications for correct taskbar icons in Noctalia.
@@ -72,7 +73,7 @@
               -e '/^StartupWMClass=/d' \
               -e 's/^\[Desktop Entry\]$/&\nStartupWMClass=${appId}/' \
               -e 's/^Terminal=.*/Terminal=false/' \
-              -e 's|^Exec=|Exec=${lib.getExe pkgs.ghostty} --class=${appId} -e |' \
+              -e 's|^Exec=|Exec=${lib.getExe ghostty} --class=${appId} -e |' \
               ${package}/share/applications/${name}.desktop > "$out"
           '';
       in
