@@ -281,10 +281,10 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 "Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
 "Mod+Ctrl+Period" = "window-cycle-primary-extent"
 "Mod+Ctrl+Comma" = "window-cycle-primary-extent-back"
-"Mod+Minus" = "window-modify-primary-extent -0.02"
-"Mod+Equal" = "window-modify-primary-extent +0.02"
-"Mod+Ctrl+Minus" = "window-modify-secondary-extent -0.02"
-"Mod+Ctrl+Equal" = "window-modify-secondary-extent +0.02"
+"Mod+Ctrl+Minus" = "window-modify-primary-extent -0.02"
+"Mod+Ctrl+Equal" = "window-modify-primary-extent +0.02"
+"Mod+Ctrl+Shift+Minus" = "window-modify-secondary-extent -0.02"
+"Mod+Ctrl+Shift+Equal" = "window-modify-secondary-extent +0.02"
 # "Mod+Comma" = "window-consume-left"
 # "Mod+Period" = "window-consume-right"
 # "Mod+Shift+Comma" = "window-consume-or-expel-left"
@@ -332,6 +332,13 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 "Mod+Ctrl+Shift+Space" = { action = "window-toggle-scratchpad journal", repeat = false }
 "Mod+grave" = "scratchpad-toggle quick-terminal"
 "Mod+Shift+grave" = { action = "window-toggle-scratchpad journal", repeat = false }
+
+# Zoom
+"Mod+Equal" = "zoom-in"
+"Mod+Minus" = "zoom-out"
+"Mod+Ctrl+WheelDown" = "zoom-in"
+"Mod+Ctrl+WheelUp" = "zoom-out"
+"Mod+Ctrl+0" = "zoom-reset"
 
 # Cheatsheet
 "Mod+Ctrl+Slash" = { action = "cheatsheet-toggle" }
