@@ -219,6 +219,8 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 "Mod+Return" = { action = "spawn ghostty", repeat = false }
 "Mod+Space" = "spawn noctalia msg panel-toggle launcher"
 "Mod+W" = { action = "window-close", repeat = false }
+"Mod+Q" = { action = "spawn window-terminate", repeat = false }
+"Mod+Shift+Q" = { action = "window-kill", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 "Mod+Ctrl+V" = { action = "spawn gtk-launch Mitos ~/Projects", repeat = false }

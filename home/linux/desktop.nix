@@ -31,6 +31,10 @@
           "eng"
         ];
       })
+
+      (callPackage ../../packages/window-terminate {
+        umbriel = inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      })
     ];
 
     pointerCursor = {
