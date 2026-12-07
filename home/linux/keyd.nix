@@ -8,6 +8,7 @@ let
     "tabularis"
     "md-obsidian-obsidian"
     "net-ankiweb-anki"
+    "google-chrome"
   ];
 
   movements = {
