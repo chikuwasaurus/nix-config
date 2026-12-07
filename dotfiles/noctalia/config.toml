@@ -1,3 +1,6 @@
+[audio]
+sound_volume = 1.0
+
 [bar.default]
 center = ["taskbar"]
 concave_edge_corners = false
