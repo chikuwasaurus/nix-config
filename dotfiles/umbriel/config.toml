@@ -32,7 +32,7 @@ autostart = [
   "xrdb -merge ~/.Xresources",
   "ghostty",
   "gtk-launch Mitos ~/Projects/nix-config",
-  "firefox",
+  "google-chrome",
   "chatgpt",
 ]
 xwayland = true
