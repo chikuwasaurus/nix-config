@@ -430,6 +430,9 @@
                 },
                 "to": [
                   {
+                    "set_caps_lock_led": "off"
+                  },
+                  {
                     "key_code": "left_control",
                     "lazy": true
                   }
