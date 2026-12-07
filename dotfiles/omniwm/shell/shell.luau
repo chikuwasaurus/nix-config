@@ -5,7 +5,6 @@ return {
                 "workspaces",
             },
             leading = {
-                "scratchpads",
             },
             trailing = {},
             workspaceBar = {
