@@ -268,8 +268,9 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 "Mod+Shift+L" = "window-move-right"
 "Mod+Ctrl+Shift+H" = "column-move-left"
 "Mod+Ctrl+Shift+L" = "column-move-right"
-# "Mod+Tab" = "window-focus-last"
-"Mod+Tab" = "window-focus-switch-floating"
+"Mod+Tab" = "spawn noctalia msg window-switcher hold"
+"Mod+Alt+Tab" = "window-focus-last"
+# "Mod+Alt+Tab" = "window-focus-switch-floating"
 
 # Window state and layout
 "Mod+T" = { action = "window-toggle-floating", repeat = false }
