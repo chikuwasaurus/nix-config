@@ -30,18 +30,32 @@ end, {
     reads = { "windows", "details" },
 })
 
--- Reveal the scratchpad when the journal window opens.
-wm.on("window.open", function(event)
+-- Center the journal scratchpad whenever it gains focus.
+wm.on("window.active", function(event)
     for _, window in event.windows or {} do
-        if window.id == event.id
-            and window.scratchpadSlot == slot
-            and window.hiddenReason == "scratchpad"
+        if window.id ~= event.id
+            or window.scratchpadSlot ~= slot
+            or not window.floating
+            or not window.frame
         then
-            wm.dispatch(wm.cmd.scratchpad("toggle", slot))
-            return
+            continue
+        end
+
+        local frame = window.frame
+
+        for _, monitor in event.monitors or {} do
+            local area = monitor.workingFrame
+
+            if monitor.id == window.monitor and area then
+                wm.dispatch("window", "set-floating-frame", window.id, {
+                    x = area.x + (area.width - frame.width) / 2,
+                    y = area.y + (area.height - frame.height) / 2,
+                })
+                return
+            end
         end
     end
 end, {
     filter = { bundleId = bundleId },
-    reads = { "windows", "details" },
+    reads = { "windows", "monitors", "frames", "details" },
 })
