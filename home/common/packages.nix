@@ -85,6 +85,7 @@ with pkgs;
   zstd
 ]
 ++ (with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [
+  antigravity-cli
   claude-code
   codex
   herdr

@@ -31,9 +31,7 @@
         wl-clipboard
       ]
       ++ (with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [
-        # (chatgpt.override {
-        #   commandLineArgs = "--ozone-platform=wayland";
-        # })
+        antigravity-hub
         chatgpt
         claude-desktop
         herdr-app

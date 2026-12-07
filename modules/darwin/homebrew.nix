@@ -36,6 +36,7 @@
 
     casks = [
       "anki"
+      "antigravity"
       "chatgpt"
       "claude"
       "figma"
