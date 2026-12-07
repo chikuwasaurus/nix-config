@@ -64,8 +64,8 @@ s = { label = "Scooter", command = [
 "{" = "goto_previous_paragraph"
 
 [keys.picker]
-"A-[" = "preview_scroll_down"
-"A-]" = "preview_scroll_up"
+"A-[" = "preview_scroll_up"
+"A-]" = "preview_scroll_down"
 
 [theme]
 dark = "catppuccin_mocha_custom"
