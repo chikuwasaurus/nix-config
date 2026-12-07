@@ -13,9 +13,6 @@ args = [
   "start",
 ]
 
-[language-server.vscode-json-language-server.config.json.keepLines]
-enable = true
-
 [language-server.luau]
 command = "sh"
 args = [
@@ -33,6 +30,11 @@ args = [
   ''',
 ]
 config.luau-lsp.platform.type = "standard"
+
+[[language]]
+name = "json"
+auto-format = true
+formatter = { command = "jq", args = ["--indent", "2", "."] }
 
 [[language]]
 name = "markdown"
