@@ -61,6 +61,9 @@ github = "5A6F65/fast-abbr-highlighting"
 github = "junegunn/fzf-git.sh"
 use = ["fzf-git.sh"]
 
+[plugins.fzf-git.hooks]
+pre = 'export FZF_GIT_PAGER="delta --side-by-side=false"'
+
 # コマンドの completion を有効にする
 [plugins.compinit]
 inline = "autoload -Uz compinit && zsh-defer compinit"
