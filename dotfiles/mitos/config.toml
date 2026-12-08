@@ -59,6 +59,14 @@ s = { label = "Scooter", command = [
   ":noop %sh_interactive{scooter >/dev/tty}",
 ] }
 
+[keys.normal.C-w]
+n = "goto_next_buffer"
+p = "goto_previous_buffer"
+g = "buffer_picker"
+c = ":new"
+"-" = "split_down"
+x = "close_view"
+
 [keys.select]
 "}" = "goto_next_paragraph"
 "{" = "goto_previous_paragraph"
