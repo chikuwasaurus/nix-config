@@ -81,5 +81,5 @@ x = "close_view"
 "A-]" = "preview_scroll_down"
 
 [theme]
-dark = "catppuccin_mocha_custom"
-light = "catppuccin_mocha_custom"
+dark = "catppuccin_mocha"
+light = "catppuccin_mocha"
