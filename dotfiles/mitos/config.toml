@@ -60,13 +60,15 @@ s = { label = "Scooter", command = [
 ] }
 
 [keys.normal.C-w]
+# Buffer navigation
 n = "goto_next_buffer"
 p = "goto_previous_buffer"
 g = "buffer_picker"
+c = ":new"
 # Buffer reordering
 C-p = ":buffer-move-previous"
 C-n = ":buffer-move-next"
-c = ":new"
+# Window management
 "-" = "split_down"
 x = "close_view"
 
