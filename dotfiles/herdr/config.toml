@@ -100,6 +100,10 @@ navigate_workspace_down = "j"
 # navigate_pane_up = "k"
 # navigate_pane_right = "l"     # right arrow always focuses the pane to the right
 
+# Tab reordering
+move_tab_previous = "prefix+ctrl+p"
+move_tab_next = "prefix+ctrl+n"
+
 # Custom commands use the same binding syntax.
 # type = "popup" opens a session-modal popup without changing the tab layout.
 # type = "pane" opens a temporary zoomed pane and closes it when the command exits.
