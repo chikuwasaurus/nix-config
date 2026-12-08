@@ -52,8 +52,15 @@ let
 
   bindings = movementBindings ++ modifiedBindings ++ altBindings;
 
-  mkSection = app: "[${app}]\n" + lib.concatStringsSep "\n" bindings;
+  # Define application-specific bindings.
+  appBindings = {
+    google-chrome = [
+      "control.[ = A-left"
+      "control.] = A-right"
+    ];
+  };
 
+  mkSection = app: "[${app}]\n" + lib.concatStringsSep "\n" (bindings ++ (appBindings.${app} or [ ]));
 in
 {
   xdg.configFile."keyd/app.conf".text = lib.concatStringsSep "\n\n" (map mkSection apps) + "\n";
