@@ -5,6 +5,7 @@ let
     "firefox"
     "chatgpt"
     "dev-noctalia-*"
+    "layer-noctalia-*panel"
     "tabularis"
     "md-obsidian-obsidian"
     "net-ankiweb-anki"

@@ -16,12 +16,16 @@
     "ydotool" # Allow the user to control the mouse via ydotool.
   ];
 
-  programs.ydotool.enable = true;
+  nixpkgs.overlays = [
+    (import ../../overlays/keyd)
+  ];
 
   environment.systemPackages = with pkgs; [
     evtest # Identify and read keyboard input devices.
     config.services.keyd.package # Make the keyd CLI tools available system-wide.
   ];
+
+  programs.ydotool.enable = true;
 
   services.udev.extraRules = ''
     # Create a stable device path for keyd's virtual keyboard.

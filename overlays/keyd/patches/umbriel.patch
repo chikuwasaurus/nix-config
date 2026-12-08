@@ -1,0 +1,169 @@
+diff --git a/scripts/keyd-application-mapper b/scripts/keyd-application-mapper
+index 91a365b..edcca81 100755
+--- a/scripts/keyd-application-mapper
++++ b/scripts/keyd-application-mapper
+@@ -13,6 +13,7 @@ import sys
+ import fcntl
+ import signal
+ from fnmatch import fnmatch
++import json
+
+ # Good enough for now :/.
+
+@@ -256,6 +257,142 @@ class Wayland():
+                 return
+
+
++class Umbriel:
++    def __init__(self, on_window_change):
++        self.on_window_change = on_window_change
++        self.path = os.getenv('UMBRIEL_SOCKET')
++
++        if not self.path:
++            assert_env('XDG_RUNTIME_DIR')
++            assert_env('WAYLAND_DISPLAY')
++            self.path = os.path.join(
++                os.environ['XDG_RUNTIME_DIR'],
++                f"umbriel-{os.environ['WAYLAND_DISPLAY']}.sock",
++            )
++
++        self.sock = self.connect()
++        self.sock.settimeout(None)
++
++    def connect(self):
++        sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++        sock.settimeout(2)
++
++        try:
++            sock.connect(self.path)
++        except Exception:
++            sock.close()
++            raise
++
++        return sock
++
++    def init(self):
++        pass
++
++    def query(self, cmd):
++        with self.connect() as sock:
++            request = json.dumps({'cmd': cmd}) + '\n'
++            sock.sendall(request.encode())
++
++            with sock.makefile('rb') as stream:
++                return json.loads(stream.readline())
++
++    def get_focus(self, layer_namespace):
++        if layer_namespace:
++            return f'layer-{layer_namespace}', '', None
++
++        reply = self.query('focused-window')
++        window = reply.get('ok') or {}
++
++        if not window.get('active'):
++            return '', '', None
++
++        return (
++            window.get('app_id') or '',
++            window.get('title') or '',
++            window.get('id'),
++        )
++
++    def run(self):
++        request = {
++            'cmd': 'subscribe',
++            'events': ['layers', 'windows', 'workspaces', 'outputs'],
++        }
++
++        self.sock.sendall(
++            (json.dumps(request) + '\n').encode()
++        )
++
++        pending = b''
++        last_focus = None
++        snapshots = {}
++        # Keep the fields that can affect window selection or key bindings.
++        snapshot_fields = {
++            'windows': (
++                'id', 'app_id', 'title', 'active', 'focused', 'workspace',
++                'output', 'scratchpad', 'visible', 'parent',
++            ),
++            'workspaces': ('id', 'output', 'active', 'focused', 'focused_window'),
++            'outputs': ('name', 'enabled', 'focused', 'active_workspace'),
++        }
++
++        try:
++            for chunk in new_interruptible_generator(
++                self.sock,
++                lambda: self.sock.recv(65536),
++            ):
++                # Reapply bindings on SIGUSR1.
++                if chunk is None:
++                    app_id, title, _ = last_focus or ('', '', None)
++                    self.on_window_change(app_id, title)
++                    continue
++
++                if not chunk:
++                    raise ConnectionError('Umbriel IPC subscription closed')
++
++                pending += chunk
++
++                while b'\n' in pending:
++                    line, pending = pending.split(b'\n', 1)
++                    event = json.loads(line)
++
++                    if 'err' in event:
++                        raise RuntimeError(event['err'])
++
++                    topic = event.get('event')
++                    if topic == 'layers':
++                        snapshot = next(
++                            (layer.get('namespace') or 'unknown'
++                             for layer in event['data'] if layer.get('focused')),
++                            '',
++                        )
++                    elif topic in snapshot_fields:
++                        fields = snapshot_fields[topic]
++                        snapshot = frozenset(
++                            tuple(entry.get(field) for field in fields)
++                            for entry in event['data']
++                        )
++                    else:
++                        continue
++
++                    if snapshots.get(topic) == snapshot:
++                        continue
++                    snapshots[topic] = snapshot
++
++                    # Wait for the initial layer snapshot.
++                    if 'layers' not in snapshots:
++                        continue
++
++                    focus = self.get_focus(snapshots['layers'])
++
++                    if focus != last_focus:
++                        app_id, title, _ = focus
++                        self.on_window_change(app_id, title)
++                        last_focus = focus
++        finally:
++            self.sock.close()
++            self.on_window_change('', '')
++
++
+ class Wlroots():
+     def __init__(self, on_window_change):
+         self.wl = Wayland('zwlr_foreign_toplevel_manager_v1')
+@@ -493,6 +630,13 @@ NOTE:
+
+ def get_monitor(on_window_change):
++    desktops = os.getenv('XDG_CURRENT_DESKTOP', '').lower().split(':')
++    if os.getenv('UMBRIEL_SOCKET') or 'umbriel' in desktops:
++        monitor = Umbriel(on_window_change)
++        print('umbriel detected')
++        return monitor
++
+     monitors = [
++        ('umbriel', Umbriel),
+         ('kde', KDE),
+         ('wlroots', Wlroots),
+         ('cosmic', Cosmic),

@@ -99,10 +99,6 @@ tmbootpicker.efi
 **/karabiner/automatic_backups
 **/karabiner/assets
 
-# keyd
-**/keyd/*
-!**/keyd/app.conf
-
 # luciole
 **/luciole/colors.toml
 **/luciole/settings.toml
