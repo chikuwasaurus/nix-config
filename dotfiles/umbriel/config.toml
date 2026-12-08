@@ -49,6 +49,9 @@ xwayland_xsettings = true
 # Modal dialogs hang on their parent window and follow it. Turn this off to keep them ordinary windows.
 # attach_modal_dialogs = false
 
+# Focus windows on activation requests (e.g., opening external links).
+focus_on_activate = true
+
 # ==============================================================================
 # Lid events
 # Remove the laptop panel from the desktop while the lid is closed, then
