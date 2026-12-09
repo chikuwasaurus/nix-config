@@ -20,7 +20,12 @@ const hooks = registerHooks({
 });
 const { CopySession, copyMotion, rowCells, wordMotion } = await import("../copy.js");
 hooks.deregister();
-const { bindings, keyName, prefixBindings, prefixKey } = await import("../bindings.js");
+const {
+  bindings, copyGuide, copyKeys, gotoBindings, gotoKeys, gotoSearchBindings, gotoSearchKeys,
+  guideRows, helpBindings, helpKeys, helpSearchBindings, helpSearchKeys, keyName, listKeys,
+  navigateGuide, navigateKeys, navigatePrefixBindings, prefixBindings, prefixGuide, prefixKey,
+  resizeBindings, resizeKeys,
+} = await import("../bindings.js");
 const { adjacentGroup, destinations } = await import("../picker.js");
 
 const fixtures = [
@@ -63,6 +68,37 @@ test("Prefix keys are unique and normalize physical and shifted characters", () 
   assert.equal(keyName({ key: "v", key_char: "V", modifiers: { shift: true } }), "V");
   assert.equal(keyName({ key: "tab", modifiers: { shift: true } }), "shift-tab");
   assert.equal(keyName({ key: "c", modifiers: { platform: true } }), null);
+});
+
+test("Guides list each routed key once and use the right labels for their mode", () => {
+  const keys = (guide) => guide.flatMap((row) => row.keys ?? [row.key]).sort();
+  const prefix = prefixGuide();
+  assert.deepEqual(keys(prefix), [...prefixBindings.keys()].sort());
+  assert.ok(guideRows(prefix).some((row) => row.key === "Alt+1–9" && row.search.includes("Alt+9")));
+  assert.ok(guideRows(prefix).some((row) => row.key === "Shift+Tab"));
+  assert.deepEqual([...listKeys.keys()], ["home", "end"]);
+
+  const navigate = navigateGuide(true);
+  assert.deepEqual(keys(navigate), [...navigateKeys.keys()].sort());
+  assert.deepEqual(keys(navigateGuide(false)), ["ctrl-'", "ctrl-[", "enter", "escape", "j", "k"]);
+  assert.deepEqual(keys(prefixGuide([...navigatePrefixBindings.values()])), [...navigatePrefixBindings.keys()].sort());
+  assert.ok([...navigatePrefixBindings.keys()].every((key) => !navigateKeys.has(key)));
+
+  for (const [guide, routed] of [
+    [resizeBindings, resizeKeys],
+    [copyGuide(false), copyKeys],
+    [copyGuide(true), copyKeys],
+    [gotoBindings, gotoKeys],
+    [gotoSearchBindings, gotoSearchKeys],
+    [helpBindings, helpKeys],
+    [helpSearchBindings, helpSearchKeys],
+  ]) {
+    assert.deepEqual(keys(guide), [...routed.keys()].sort());
+  }
+  assert.equal(copyGuide(false).find((row) => row.keys.includes("y")).label, "Exit Copy");
+  assert.equal(copyGuide(true).find((row) => row.keys.includes("escape")).label, "Clear selection");
+  assert.equal(gotoSearchKeys.has("j"), false);
+  assert.equal(helpSearchKeys.has("home"), false);
 });
 
 test("Cell motions preserve whole graphemes and traverse wrapped rows", () => {

@@ -1,5 +1,3 @@
-export const statusKeys = { b: "blocked", w: "working", i: "idle", d: "done" };
-
 export function destinations(spaces, panes, agents, terminals, query, status) {
   const needle = query.trim().toLowerCase();
   const agentByTerminal = new Map(agents.map((agent) => [agent.address, agent]));

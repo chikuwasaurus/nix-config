@@ -5,17 +5,32 @@ import {
   openOverlay, panes, props, run, settings, spaces, terminals, theme, window,
 } from "herdr";
 import {
-  bindings, copyHelp, directions, keyName, navigateBindings, prefixBindings,
-  prefixKey, resizeBindings,
+  copyBindings, copyGuide, copyKeys, directionKeys, gotoBindings, gotoKeys, gotoSearchBindings,
+  gotoSearchKeys, guideRows, helpBindings, helpKeys, helpSearchBindings, helpSearchKeys,
+  keyName, listBindings, listKeys, navigateBindings, navigateGuide, navigateKeys,
+  navigatePrefixBindings, prefixBindings, prefixGuide, prefixKey, previewActions,
+  resizeBindings, resizeKeys, statusKeys,
 } from "./bindings.js";
 import { CopySession } from "./copy.js";
-import { adjacentGroup, destinations, statusKeys } from "./picker.js";
+import { adjacentGroup, destinations } from "./picker.js";
 
 const mod = "tui-keys";
 const guideTextSize = 15;
 const idle = () => {};
-const shortcut = (key) => key.replace("ctrl-", "Ctrl+").replace("alt-", "Alt+").replace("shift-", "Shift+");
-const modeHelp = (rows) => rows.map(([key, label]) => ({ key, label }));
+const prefixGuideBindings = [...prefixGuide(), ...listBindings];
+const paneCycleContext = "TuiKeysPaneCycle";
+const paneCycleKeys = [...prefixBindings.values()].filter(({ action }) => action === "cycle")
+  .map(({ key }) => ({ keystroke: key, action: `${mod}.${key}`, context: paneCycleContext }));
+const navigateCommandGuide = prefixGuide([...navigatePrefixBindings.values()])
+  .map((binding) => binding.action === "navigate" ? { ...binding, label: "Reset Space preview" } : binding);
+const helpSections = [
+  ["Prefix", prefixGuideBindings],
+  ["Navigate", navigateBindings],
+  ["Resize", resizeBindings],
+  ["Copy", copyBindings],
+  ["Goto", gotoBindings],
+  ["Goto search", gotoSearchBindings],
+];
 
 function liveSpaces() {
   const ready = new Set(machines().filter(({ layout }) => layout === "ready").map(({ name }) => name));
@@ -47,6 +62,8 @@ export default class TuiKeys extends View {
 
     this.origin = focused();
     this.handle.focus();
+    // The shell's Tab focus actions take precedence over raw key events.
+    cx.bind_keys(paneCycleKeys);
     cx.spawn(async (cx) => {
       while (!this.closed) {
         const command = await nextCommand();
@@ -137,7 +154,7 @@ export default class TuiKeys extends View {
   key(key, cx, held = false) {
     if (this.closed || !key || this.mode === "launching") return;
     if ((this.mode === "prefix" || this.mode === "help") && !this.editing &&
-        (key === "home" || key === "end") && this.guideRowCount) {
+        listKeys.has(key) && this.guideRowCount) {
       this.scroll.scroll_to_item(key === "home" ? 0 : this.guideRowCount - 1);
       cx.notify();
       return;
@@ -148,10 +165,10 @@ export default class TuiKeys extends View {
       return;
     }
     if (this.mode === "resize") {
-      if (["escape", "enter", "r"].includes(key)) return this.back(cx);
-      const direction = directions[key] ?? (["left", "right", "up", "down"].includes(key) ? key : null);
-      if (direction && focused()?.pane === this.resizePane) {
-        run("pane.resize", { pane: this.resizePane, direction });
+      const action = resizeKeys.get(key)?.action;
+      if (action === "exit") return this.back(cx);
+      if (action === "move" && focused()?.pane === this.resizePane) {
+        run("pane.resize", { pane: this.resizePane, direction: directionKeys[key] });
       }
       return;
     }
@@ -249,34 +266,40 @@ export default class TuiKeys extends View {
     }
   }
 
+  navigationContext() {
+    const entries = liveSpaces();
+    const index = entries.findIndex(({ id }) => id === this.candidate);
+    const activeId = focused()?.space;
+    const activeMachine = entries.find(({ id }) => id === activeId)?.machine;
+    return { entries, index, activeMachine, canRunActions: index < 0 || entries[index].machine === activeMachine };
+  }
+
   navigate(key, cx) {
-    if (["escape", "ctrl-[", prefixKey].includes(key)) return this.dismiss();
-    const all = liveSpaces();
-    const index = all.findIndex(({ id }) => id === this.candidate);
-    if (key === "j" || key === "k") {
-      if (all.length) {
-        const next = index < 0 ? (key === "j" ? 0 : all.length - 1) : moveIndex(index, key === "j" ? 1 : -1, all.length);
-        this.candidate = all[next].id;
-        this.scroll.scroll_to_item(navigateBindings.length + next);
+    const action = navigateKeys.get(key)?.action;
+    if (action === "cancel") return this.dismiss();
+    const { entries, index, activeMachine, canRunActions } = this.navigationContext();
+    if (!canRunActions && !previewActions.has(action)) return;
+    if (action === "preview") {
+      if (entries.length) {
+        const next = index < 0 ? (key === "j" ? 0 : entries.length - 1) : moveIndex(index, key === "j" ? 1 : -1, entries.length);
+        this.candidate = entries[next].id;
+        this.scroll.scroll_to_item(navigateGuide(entries[next].machine === activeMachine).length + next);
         cx.notify();
       }
       return;
     }
-    if (key === "enter") {
-      return this.dismiss(() => index >= 0 && run("space.select", { id: all[index].id }));
+    if (action === "confirm") {
+      return this.dismiss(() => index >= 0 && run("space.select", { id: entries[index].id }));
     }
-    const activeId = focused()?.space;
-    const active = all.find(({ id }) => id === activeId);
-    if (index >= 0 && all[index].machine !== active?.machine) return;
-    if (/^[1-9]$/.test(key)) {
-      const space = all[Number(key) - 1];
+    if (action === "select") {
+      const space = entries[Number(key) - 1];
       if (space) this.dismiss(() => run("space.select", { id: space.id }));
       return;
     }
-    const direction = { h: "left", l: "right", left: "left", right: "right" }[key];
-    if (direction) return run("pane.go", { direction });
-    const binding = prefixBindings.get(key);
-    if (binding && binding.command !== "pane.go") this.dispatch(binding, cx);
+    if (action === "left" || action === "right") return run("pane.go", { direction: action });
+    if (action === "cycle") return this.dispatch(prefixBindings.get(key), cx);
+    const binding = navigatePrefixBindings.get(key);
+    if (binding) this.dispatch(binding, cx);
   }
 
   beginCopy(target, cx) {
@@ -309,7 +332,7 @@ export default class TuiKeys extends View {
         this.key(key, cx);
         continue;
       }
-      if (key === prefixKey) {
+      if (copyKeys.get(key)?.action === "prefix") {
         this.show("prefix", cx);
         continue;
       }
@@ -390,10 +413,11 @@ export default class TuiKeys extends View {
   }
 
   helpKey(key, cx) {
-    if (key === "escape" && this.editing) return this.stopSearch(cx);
-    if (key === "escape") return this.back(cx);
-    if (key === "/" && !this.editing) this.startSearch(cx);
-    if (key === "ctrl-u" && this.editing) {
+    const action = (this.editing ? helpSearchKeys : helpKeys).get(key)?.action;
+    if (action === "stopSearch") return this.stopSearch(cx);
+    if (action === "close") return this.back(cx);
+    if (action === "search") return this.startSearch(cx);
+    if (action === "clear") {
       this.query = "";
       this.input.set_value("");
       this.scroll.scroll_to_item(0);
@@ -412,11 +436,13 @@ export default class TuiKeys extends View {
   }
 
   gotoKey(key, cx) {
-    if (key === "escape" && this.editing) return this.stopSearch(cx);
-    if (key === "escape") return this.dismiss();
-    if (!this.editing && key === "/") return this.startSearch(cx);
-    if (!this.editing && key === "enter") return this.acceptDestination();
-    if (!this.editing && (Object.hasOwn(statusKeys, key) || key === "a" || key === "backspace")) {
+    const action = (this.editing ? gotoSearchKeys : gotoKeys).get(key)?.action;
+    if (!action) return;
+    if (action === "stopSearch") return this.stopSearch(cx);
+    if (action === "close") return this.dismiss();
+    if (action === "search") return this.startSearch(cx);
+    if (action === "accept") return this.acceptDestination();
+    if (action === "filter") {
       this.status = statusKeys[key] ?? null;
       if (key !== "backspace") this.query = "";
       this.selected = undefined;
@@ -427,14 +453,12 @@ export default class TuiKeys extends View {
     const rows = this.gotoRows();
     if (!rows.length) return;
     const current = Math.max(0, rows.findIndex(({ id }) => id === this.selected));
-    const delta = { up: -1, down: 1, "ctrl-p": -1, "ctrl-n": 1 }[key] ??
-      (!this.editing ? { k: -1, j: 1, "ctrl-u": -8, "ctrl-d": 8 }[key] : undefined);
+    const delta = { previous: -1, next: 1, page: key === "ctrl-u" ? -8 : 8 }[action];
     let next = current;
     if (delta) next = Math.min(rows.length - 1, Math.max(0, current + delta));
-    else if (!this.editing && ["left", "right"].includes(key)) next = adjacentGroup(rows, current, key === "right");
-    else if (!this.editing && key === "home") next = 0;
-    else if (!this.editing && ["end", "G"].includes(key)) next = rows.length - 1;
-    else return;
+    else if (action === "group") next = adjacentGroup(rows, current, key === "right");
+    else if (action === "first") next = 0;
+    else if (action === "last") next = rows.length - 1;
     this.selected = rows[next].id;
     this.scroll.scroll_to_item(next);
     cx.notify();
@@ -444,7 +468,7 @@ export default class TuiKeys extends View {
     const keyWidth = this.mode === "prefix" ? 88 : 140;
     const entry = ({ key, label }) =>
       h_flex().gap(10).items_center().min_h(24).min_w(0)
-        .child(div().w(keyWidth).flex_none().text_color(t.accent).child(shortcut(key)))
+        .child(div().w(keyWidth).flex_none().text_color(t.accent).child(key))
         .child(div().min_w(0).child(label));
     if (columns === 1) return rows.map((row) => entry(row).flex_none());
 
@@ -455,6 +479,13 @@ export default class TuiKeys extends View {
         .child(entry(row).flex_1())
         .child(next ? entry(next).flex_1() : div().flex_1());
     });
+  }
+
+  guideSection(title, rows, t, columns = 1) {
+    return [
+      div().min_h(24).flex_none().font_semibold().text_color(t.muted).child(title),
+      ...this.guide(rows, t, columns),
+    ];
   }
 
   renderGoto(t) {
@@ -486,38 +517,41 @@ export default class TuiKeys extends View {
     const isGuide = isKeyList || ["navigate", "resize", "copy"].includes(this.mode);
     const { width, height } = globalThis.window.viewport_size();
     const zoom = settings().zoom ?? 1;
-    const columns = isKeyList && width / zoom >= 900 ? 2 : 1;
+    const columns = (isKeyList || this.mode === "copy") && width / zoom >= 900 ? 2 : 1;
     const chromeHeight = this.editing ? 146 : 104;
     const availableHeight = Math.max(24, Math.floor(height * 0.8 / zoom - chromeHeight));
-    const listHeight = isKeyList ? availableHeight : Math.min(308, availableHeight);
+    const listHeight = isKeyList ? availableHeight : Math.min(this.mode === "copy" ? 192 : 308, availableHeight);
     let rows;
     let title;
     let hint;
     switch (this.mode) {
       case "navigate": {
         title = "Navigate";
-        const entries = liveSpaces();
-        rows = this.guide(modeHelp(navigateBindings), t).concat(entries.map((space, index) =>
+        const { entries, canRunActions } = this.navigationContext();
+        rows = this.guide(guideRows(navigateGuide(canRunActions)), t).concat(entries.map((space, index) =>
           div().id(space.id).px(6).min_h(24).flex_none()
             .when(space.id === this.candidate, (el) => el.bg(t.selected))
             .text_color(space.id === this.candidate ? t.accent : t.foreground)
-            .child(`${index < 9 ? `${index + 1}  ` : ""}${space.machine ? `${space.machine} / ` : ""}${space.name}`)));
+            .child(`${canRunActions && index < 9 ? `${index + 1}  ` : ""}${space.machine ? `${space.machine} / ` : ""}${space.name}`)));
+        if (canRunActions) {
+          rows.push(...this.guideSection("Additional commands while navigating", guideRows(navigateCommandGuide), t));
+        }
         break;
       }
       case "resize":
         title = "Resize pane";
-        rows = this.guide(modeHelp(resizeBindings), t);
+        rows = this.guide(guideRows(resizeBindings), t);
         break;
       case "copy":
         title = this.copy?.anchor ? (this.copy.mode === "line" ? "Copy · line selection" : "Copy · character selection") : "Copy";
-        rows = [];
-        hint = "hjkl move · v/V select · y copy · / find · Esc/q exit";
+        rows = this.guide(guideRows(copyGuide(Boolean(this.copy?.anchor))), t, columns);
         break;
       case "goto": {
         title = "Go to pane or agent";
         const picker = this.renderGoto(t);
-        rows = picker.rows;
-        hint = [picker.hint, "/ search · b/w/i/d filter · a all"].filter(Boolean).join(" · ");
+        rows = [...picker.rows, ...this.guideSection("Goto keys",
+          guideRows(this.editing ? gotoSearchBindings : gotoBindings), t)];
+        hint = picker.hint;
         break;
       }
       case "launching":
@@ -527,28 +561,38 @@ export default class TuiKeys extends View {
       case "help": {
         title = "TUI keybinding help";
         const query = (this.query ?? "").trim().toLowerCase();
-        const items = [
-          ...bindings,
-          ...modeHelp([...navigateBindings, ...resizeBindings, ...copyHelp]),
-        ];
-        rows = this.guide(items.filter(({ key, label }) =>
-          `${key} ${shortcut(key)} ${label}`.toLowerCase().includes(query)), t, columns);
-        hint = "/ filter · Esc back";
+        const helpControls = this.editing ? helpSearchBindings : helpBindings;
+        rows = this.guide(guideRows(this.copy ? helpControls.map((binding) =>
+          binding.action === "close" ? { ...binding, label: "Return to Copy" } : binding) : helpControls), t, columns);
+        for (const [section, entries] of helpSections) {
+          const matches = guideRows(entries).filter(({ key, label, search }) =>
+            `${section} ${key} ${label} ${search}`.toLowerCase().includes(query));
+          if (matches.length) rows.push(...this.guideSection(section, matches, t, columns));
+        }
         break;
       }
       default:
         title = "Ctrl+' · Prefix";
-        rows = this.guide(bindings.filter(({ args }) => !args?.index), t, columns);
-        hint = "1–9 tabs · Alt+1–9 spaces · ? help · Esc cancel";
+        rows = this.guide(guideRows(prefixGuideBindings), t, columns);
     }
     if (isKeyList) this.guideRowCount = rows.length;
     return v_flex().id(mod).track_focus(this.handle).gap(8).p(12)
       .bg(t.popover).text_color(t.foreground).text_size(isGuide ? guideTextSize : 12)
+      .when(this.mode === "prefix" || this.mode === "navigate", (el) => {
+        el.key_context(paneCycleContext);
+        for (const { keystroke, action } of paneCycleKeys) {
+          el.on_action(action, (_event, cx) => {
+            cx.stop_propagation();
+            this.key(keystroke, cx);
+          });
+        }
+        return el;
+      })
       .on_key_down((event, cx) => {
         const key = keyName(event);
         if (!key) return;
-        if (this.editing && !["escape", "up", "down", "ctrl-n", "ctrl-p"].includes(key) &&
-            !(this.mode === "help" && key === "ctrl-u")) return;
+        if (this.editing && (key === "enter" ||
+            !(this.mode === "help" ? helpSearchKeys : gotoSearchKeys).has(key))) return;
         cx.stop_propagation();
         this.key(key, cx, event.is_held);
       })

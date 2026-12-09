@@ -1,13 +1,11 @@
 import { focused, panes, run, terminalRows, terminals } from "herdr";
-import { directions } from "./bindings.js";
+import { copyKeys, directionKeys, pageSteps } from "./bindings.js";
 
 const wordSeparators = new Set(Array.from(`!"#$%&'()*+,-./:;<=>?@[\\]^` + "`{|}~"));
 const blank = (text) => !text.trim();
 const samePoint = (a, b) => a?.row === b?.row && a?.col === b?.col;
 const sameRange = (a, b) => Boolean(a && b && samePoint(a.start, b.start) && samePoint(a.end, b.end));
 const clamp = (value, max) => Math.max(0, Math.min(value, max));
-const directionKeys = { ...directions, left: "left", right: "right", up: "up", down: "down" };
-const pages = { pageup: -1, pagedown: 1, "ctrl-b": -1, "ctrl-f": 1, "ctrl-u": -0.5, "ctrl-d": 0.5 };
 
 export function rowCells(row, cells) {
   let col = 0;
@@ -72,7 +70,7 @@ export function wordMotion(read, total, cursor, key) {
 export function copyMotion(read, frame, cursor, key, column) {
   const { total, height } = frame;
   const direction = directionKeys[key];
-  const page = pages[key];
+  const page = pageSteps[key];
   let { row, col } = cursor;
   if (direction === "up" || direction === "down") {
     row += direction === "up" ? -1 : 1;
@@ -179,36 +177,37 @@ export class CopySession {
     const frame = this.frame();
     if (!this.valid(frame)) return "invalid";
     this.total = frame.total;
-    if (key === "q") return "exit";
-    if (key === "/" || key === "?") return "search";
-    if (key === "y" || key === "enter") {
+    const action = copyKeys.get(key)?.action;
+    if (!action || action === "prefix") return;
+    if (action === "exit" || action === "search") return action;
+    if (action === "copy") {
       if (this.anchor) {
         run("terminal.copy");
         await sync();
       }
       return "exit";
     }
-    if (key === "escape") {
+    if (action === "escape") {
       if (!this.anchor) return "exit";
       this.anchor = null;
       this.mode = "cell";
-    } else if (key === "V" || key === "v" || key === "space") {
+    } else if (action === "line" || action === "character") {
       this.anchor = this.cursor;
-      this.mode = key === "V" ? "line" : "cell";
+      this.mode = action === "line" ? "line" : "cell";
     } else {
       const read = this.readRows(frame.total);
       const next = copyMotion(read, frame, this.cursor, key, this.column);
       if (!next) return;
       this.cursor = { row: next.row, col: next.col };
-      if (!Object.hasOwn(pages, key) && !["j", "k", "up", "down", "g", "G"].includes(key)) {
+      if (!Object.hasOwn(pageSteps, key) && !["j", "k", "up", "down", "g", "G"].includes(key)) {
         this.column = next.col;
       }
     }
     const at = this.anchor ?? this.cursor;
     const { row, col } = this.cursor;
     run("terminal.select", { terminal: this.terminal, at, to: this.cursor, mode: this.mode });
-    if (Object.hasOwn(pages, key) && frame.primary) {
-      const page = pages[key];
+    if (Object.hasOwn(pageSteps, key) && frame.primary) {
+      const page = pageSteps[key];
       const lines = Math.sign(page) * Math.max(1, Math.abs(page) === 1 ? frame.height - 2 : Math.floor(frame.height / 2));
       const offset = clamp(frame.offset + lines, frame.total - frame.height);
       const followed = row < frame.offset ? row : Math.max(frame.offset, row - frame.height + 1);

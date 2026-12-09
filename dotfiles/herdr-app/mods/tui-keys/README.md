@@ -10,6 +10,8 @@ cancel. Pressing `Ctrl+'` twice sends the literal chord to the terminal.
 `Ctrl+b` goes directly to the terminal.
 Use the scrollbar or press `Home` and `End` to jump to either end of the
 Which-key and Help lists.
+Help groups searchable bindings by mode. Navigate lists additional commands
+below its Space candidates, and Goto lists its keys below the results.
 
 ## Keybindings
 
@@ -25,7 +27,7 @@ corresponds to an App Space.
 | Reorder tabs | `Ctrl+p/n` | Uses `tab.move`. |
 | Split, focus, swap, or cycle panes | `v`, `-`, `h/j/k/l`, `Shift+h/j/k/l`, `Tab` / `Shift+Tab` | Splits right or down and uses the App's directional focus rules. |
 | Rename, close, or zoom a pane | `Shift+p`, `x`, `z` | Uses standard Pane commands. |
-| Navigate Spaces and panes | `w` | `j/k` previews a Space in the overlay, `Enter` confirms it, and `1–9` selects it directly. `h/l` and the left/right arrows move pane focus immediately. `Esc`, `Ctrl+[`, or `Ctrl+'` discards the preview. |
+| Navigate Spaces and panes | `w` | `j/k` previews a Space in the overlay, `Enter` confirms it, and `1–9` selects it directly. `h/l` and the left/right arrows move pane focus immediately. `Tab` / `Shift+Tab` cycles panes and exits. `Esc`, `Ctrl+[`, or `Ctrl+'` discards the preview. |
 | Resize panes | `r` | Hold or repeat `h/j/k/l` or the arrow keys. Exit with `r`, `Enter`, or `Esc`. The App moves the divider by 40 px per step. The TUI uses 5% of the split ratio. |
 | Copy from scrollback | `[` | Supports cell, word, paragraph, line-end, and page motions, plus character and line selection. |
 | Find terminal text | `/` or `?` in Copy | Opens the standard Find bar. `Enter` and `Shift+Enter` move between matches. |
@@ -45,8 +47,9 @@ pasting.
 ## Copy mode and compatibility limits
 
 Use `h/j/k/l` or the arrow keys to move, `v` or `Space` to select characters, and
-`V` to select lines. Press `y` or `Enter` to copy and exit. `Esc` clears the
-selection first and exits on the next press. `q` exits directly.
+`V` to select lines. Press `y` or `Enter` to copy the selection and exit.
+`Esc` clears an active selection and exits when there is no selection.
+`q` exits directly.
 
 Copy uses Ghostty cell data from `terminalRows()` and the App's native
 `terminal.select` command. It displays the cursor as a single-cell selection.
