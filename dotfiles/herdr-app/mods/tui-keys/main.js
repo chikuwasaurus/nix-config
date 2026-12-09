@@ -16,6 +16,8 @@ import { adjacentGroup, destinations } from "./picker.js";
 
 const mod = "tui-keys";
 const guideTextSize = 15;
+const paletteTextSize = 12.8;
+const paletteShortcutSize = 11;
 const idle = () => {};
 const prefixGuideBindings = [...prefixGuide(), ...listBindings];
 const paneCycleContext = "TuiKeysPaneCycle";
@@ -465,10 +467,12 @@ export default class TuiKeys extends View {
   }
 
   guide(rows, t, columns = 1) {
-    const keyWidth = this.mode === "prefix" ? 88 : 140;
+    const isPrefix = this.mode === "prefix";
+    const keyWidth = isPrefix ? 88 : 140;
     const entry = ({ key, label }) =>
       h_flex().gap(10).items_center().min_h(24).min_w(0)
-        .child(div().w(keyWidth).flex_none().text_color(t.accent).child(key))
+        .child(div().w(keyWidth).flex_none().text_color(t.accent)
+          .when(isPrefix, (el) => el.text_size(paletteShortcutSize)).child(key))
         .child(div().min_w(0).child(label));
     if (columns === 1) return rows.map((row) => entry(row).flex_none());
 
@@ -513,8 +517,10 @@ export default class TuiKeys extends View {
   render() {
     const t = theme();
     if (props()?.program) return popupHeader(props(), t);
-    const isKeyList = this.mode === "prefix" || this.mode === "help";
+    const isPrefix = this.mode === "prefix";
+    const isKeyList = isPrefix || this.mode === "help";
     const isGuide = isKeyList || ["navigate", "resize", "copy"].includes(this.mode);
+    const textSize = isGuide ? (isPrefix ? paletteTextSize : guideTextSize) : 12;
     const { width, height } = globalThis.window.viewport_size();
     const zoom = settings().zoom ?? 1;
     const columns = (isKeyList || this.mode === "copy") && width / zoom >= 900 ? 2 : 1;
@@ -577,8 +583,8 @@ export default class TuiKeys extends View {
     }
     if (isKeyList) this.guideRowCount = rows.length;
     return v_flex().id(mod).track_focus(this.handle).gap(8).p(12)
-      .bg(t.popover).text_color(t.foreground).text_size(isGuide ? guideTextSize : 12)
-      .when(this.mode === "prefix" || this.mode === "navigate", (el) => {
+      .bg(t.popover).text_color(t.foreground).text_size(textSize)
+      .when(isPrefix || this.mode === "navigate", (el) => {
         el.key_context(paneCycleContext);
         for (const { keystroke, action } of paneCycleKeys) {
           el.on_action(action, (_event, cx) => {
@@ -596,7 +602,7 @@ export default class TuiKeys extends View {
         cx.stop_propagation();
         this.key(key, cx, event.is_held);
       })
-      .child(div().font_semibold().when(isGuide, (el) => el.text_size(17)).child(title))
+      .child(div().font_semibold().when(isGuide && !isPrefix, (el) => el.text_size(17)).child(title))
       .when(this.editing, (el) => el.child(Input.new(this.input)
         .h(isGuide ? 34 : 30).px(6).rounded(4).bg(t.background)
         .when(isGuide, (el) => el.text_size(guideTextSize))))
