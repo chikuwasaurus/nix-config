@@ -12,6 +12,7 @@ import { CopySession } from "./copy.js";
 import { adjacentGroup, destinations, statusKeys } from "./picker.js";
 
 const mod = "tui-keys";
+const guideTextSize = 15;
 const idle = () => {};
 const shortcut = (key) => key.replace("ctrl-", "Ctrl+").replace("alt-", "Alt+").replace("shift-", "Shift+");
 const modeHelp = (rows) => rows.map(([key, label]) => ({ key, label }));
@@ -441,8 +442,9 @@ export default class TuiKeys extends View {
 
   guide(rows, t, columns = 1) {
     const keyWidth = this.mode === "prefix" ? 88 : 140;
+    const rowHeight = this.mode === "prefix" || this.mode === "help" ? 24 : 20;
     const entry = ({ key, label }) =>
-      h_flex().gap(10).items_center().min_h(20).min_w(0)
+      h_flex().gap(10).items_center().min_h(rowHeight).min_w(0)
         .child(div().w(keyWidth).flex_none().text_color(t.accent).child(shortcut(key)))
         .child(div().min_w(0).child(label));
     if (columns === 1) return rows.map((row) => entry(row).flex_none());
@@ -485,7 +487,7 @@ export default class TuiKeys extends View {
     const { width, height } = globalThis.window.viewport_size();
     const zoom = settings().zoom ?? 1;
     const columns = isGuide && width / zoom >= 900 ? 2 : 1;
-    const chromeHeight = this.editing ? 108 : 70;
+    const chromeHeight = this.editing ? 146 : 104;
     const listHeight = isGuide ? Math.max(20, Math.floor(height * 0.8 / zoom - chromeHeight)) : 308;
     let rows;
     let title;
@@ -540,7 +542,7 @@ export default class TuiKeys extends View {
     }
     if (isGuide) this.guideRowCount = rows.length;
     return v_flex().id(mod).track_focus(this.handle).gap(8).p(12)
-      .bg(t.popover).text_color(t.foreground).text_size(12)
+      .bg(t.popover).text_color(t.foreground).text_size(isGuide ? guideTextSize : 12)
       .on_key_down((event, cx) => {
         const key = keyName(event);
         if (!key) return;
@@ -549,12 +551,17 @@ export default class TuiKeys extends View {
         cx.stop_propagation();
         this.key(key, cx, event.is_held);
       })
-      .child(div().font_semibold().child(title))
-      .when(this.editing, (el) => el.child(Input.new(this.input).h(30).px(6).rounded(4).bg(t.background)))
+      .child(div().font_semibold().when(isGuide, (el) => el.text_size(17)).child(title))
+      .when(this.editing, (el) => el.child(Input.new(this.input)
+        .h(isGuide ? 34 : 30).px(6).rounded(4).bg(t.background)
+        .when(isGuide, (el) => el.text_size(guideTextSize))))
       // Cap the wrapper so the native scrollable can measure all of its rows.
       .when(rows.length > 0, (el) => el.child(v_flex().min_h(0).max_h(listHeight)
         .child(v_flex().id("tui-key-rows").min_h(0).pr(12)
           .overflow_y_scrollbar().mode("always").track_scroll(this.scroll).children(rows))))
-      .when(Boolean(hint), (el) => el.child(div().min_h(18).flex_none().truncate().text_color(t.muted).child(hint)));
+      .when(Boolean(hint), (el) => el.child(div().min_h(18).flex_none().text_color(t.muted)
+        .when(isGuide, (el) => el.text_size(14))
+        .when(!isGuide, (el) => el.truncate())
+        .child(hint)));
   }
 }
