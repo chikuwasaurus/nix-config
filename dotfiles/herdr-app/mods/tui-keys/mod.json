@@ -1,0 +1,11 @@
+{
+  "place": "none",
+  "title": "TUI keys",
+  "overlay": {
+    "kind": "popup",
+    "at": "top",
+    "offset": 56,
+    "width": 540,
+    "height": 0.6
+  }
+}

@@ -59,7 +59,7 @@
     "ctrl-shift-z": "pane.zoom",
     "f2": "tab.rename",
     "shift-f2": "space.rename",
-    "ctrl-'": "mod.open:tmux-prefix"
+    "ctrl-'": "mod.open:tui-keys"
   },
   "terminal": {
     "ctrl-backspace": "send:\u0017",
@@ -71,9 +71,21 @@
     "ctrl-v": "terminal.paste_image",
     "ctrl-insert": "terminal.copy",
     "shift-insert": "terminal.paste",
-    "ctrl-'": "mod.open:tmux-prefix"
+    "ctrl-'": "mod.open:tui-keys"
   },
-  "mod:tmux-prefix": {
-    "ctrl-'": "tmux-prefix.send-prefix"
+  "mod:tui-keys": {
+    "ctrl-'": "tui-keys.ctrl-'",
+    "escape": "tui-keys.escape",
+    "alt-j": "tui-keys.alt-j",
+    "alt-k": "tui-keys.alt-k",
+    "alt-1": "tui-keys.alt-1",
+    "alt-2": "tui-keys.alt-2",
+    "alt-3": "tui-keys.alt-3",
+    "alt-4": "tui-keys.alt-4",
+    "alt-5": "tui-keys.alt-5",
+    "alt-6": "tui-keys.alt-6",
+    "alt-7": "tui-keys.alt-7",
+    "alt-8": "tui-keys.alt-8",
+    "alt-9": "tui-keys.alt-9"
   }
 }

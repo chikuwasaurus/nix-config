@@ -87,7 +87,7 @@ tmbootpicker.efi
 **/herdr-app/mods/*
 **/herdr-app/mods/**/gpui-kit.d.ts
 **/herdr-app/mods/**/jsconfig.json
-!**/herdr-app/mods/tmux-prefix/
+!**/herdr-app/mods/tui-keys/
 
 # hunk
 **/hunk/state.json

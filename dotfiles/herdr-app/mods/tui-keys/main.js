@@ -1,0 +1,535 @@
+import { View, div } from "gpui-kit";
+import { Input, InputState, ScrollHandle, h_flex, v_flex } from "gpui-base";
+import {
+  agents, checking, closeOverlay, focused, hc, machines, nextCommand, notify,
+  openOverlay, panes, props, run, spaces, terminals, theme, window,
+} from "herdr";
+import {
+  bindings, copyHelp, directions, keyName, navigateBindings, prefixBindings,
+  prefixKey, resizeBindings,
+} from "./bindings.js";
+import { CopySession } from "./copy.js";
+import { adjacentGroup, destinations, statusKeys } from "./picker.js";
+
+const mod = "tui-keys";
+const idle = () => {};
+const shortcut = (key) => key.replace("ctrl-", "Ctrl+").replace("alt-", "Alt+").replace("shift-", "Shift+");
+const modeHelp = (rows) => rows.map(([key, label]) => ({ key, label }));
+
+function liveSpaces() {
+  const ready = new Set(machines().filter(({ layout }) => layout === "ready").map(({ name }) => name));
+  return spaces().filter(({ machine }) => ready.has(machine));
+}
+
+function moveIndex(index, by, count) {
+  return (index + by + count) % count;
+}
+
+function popupHeader({ program, overlay }, t) {
+  return h_flex().px(12).items_center().justify_between().size_full()
+    .bg(t.chrome).text_color(t.foreground).text_size(12)
+    .child(program)
+    .child(div().id("close-program").px(8).py(3).rounded(4).cursor_pointer()
+      .hover((el) => el.bg(t.hover))
+      .on_click(() => closeOverlay(overlay))
+      .child("Close"));
+}
+
+export default class TuiKeys extends View {
+  init(_props, cx) {
+    this.overlay = props()?.overlay;
+    this.mode = "prefix";
+    if (props()?.program) return;
+    this.handle = cx.focus_handle();
+    this.scroll = ScrollHandle.new();
+    if (checking() || !this.overlay) return;
+
+    this.origin = focused();
+    this.handle.focus();
+    cx.spawn(async (cx) => {
+      while (!this.closed) {
+        const command = await nextCommand();
+        if (command === "sync") {
+          const resolve = this.acknowledge;
+          this.acknowledge = null;
+          resolve?.();
+        } else {
+          this.key(command, cx);
+        }
+      }
+    });
+    // Modal focus can be taken by a native dialog, another window, or a command
+    // from outside the overlay. Look only while the view owns a mode.
+    this.focusWatch = cx.timer.every(150, (cx) => this.watchFocus(cx));
+    if (this.origin?.terminal && !this.origin.pane) {
+      run("terminal.send_key", { terminal: this.origin.terminal, keys: prefixKey });
+      this.dismiss();
+    }
+  }
+
+  watchFocus(cx) {
+    if (this.closed || this.mode === "launching") return;
+    const target = focused();
+    if (!window()?.active || (!this.editing && !this.handle.is_focused())) {
+      this.dismiss();
+      return;
+    }
+    if (this.copy && !this.copyBusy && !this.copy.valid(this.copy.frame())) {
+      if (this.mode !== "resize") return this.dismiss();
+      this.copy.close();
+      this.copy = null;
+    }
+    if (this.mode === "resize" && target?.pane !== this.resizePane) this.dismiss();
+    if (this.mode === "navigate" && (target?.tab !== this.origin?.tab || target?.space !== this.origin?.space)) {
+      this.dismiss();
+    }
+    if (this.mode === "prefix" && this.origin?.pane && target?.pane !== this.origin.pane) this.dismiss();
+    if (this.mode === "navigate" && !liveSpaces().some(({ id }) => id === this.candidate)) {
+      this.candidate = target?.space;
+      cx.notify();
+    }
+  }
+
+  sync() {
+    return new Promise((resolve) => {
+      this.acknowledge = resolve;
+      run(`${mod}.sync`);
+    });
+  }
+
+  dispose() {
+    if (this.closed) return;
+    this.closed = true;
+    this.focusWatch?.cancel();
+    this.acknowledge?.();
+    this.copy?.close();
+  }
+
+  dismiss(after = idle) {
+    if (this.closed) return;
+    this.dispose();
+    closeOverlay(this.overlay);
+    after();
+  }
+
+  async close() {
+    this.dispose();
+    if (this.launchTarget) await hc(["kill", this.launchTarget]);
+    const { program, terminal } = props() ?? {};
+    if (program && terminals().some((item) => item.address === terminal && item.state === "live")) {
+      run("terminal.kill", { terminal });
+    }
+  }
+
+  show(mode, cx) {
+    this.mode = mode;
+    this.editing = false;
+    if (this.scroll) this.scroll.scroll_to_item(0);
+    cx.notify();
+  }
+
+  back(cx) {
+    if (this.copy) this.show("copy", cx);
+    else this.dismiss();
+  }
+
+  key(key, cx, held = false) {
+    if (this.closed || !key || this.mode === "launching") return;
+    if (this.mode === "copy") {
+      this.copyQueue.push(key);
+      if (!this.copyBusy) this.processCopy(cx);
+      return;
+    }
+    if (this.mode === "resize") {
+      if (["escape", "enter", "r"].includes(key)) return this.back(cx);
+      const direction = directions[key] ?? (["left", "right", "up", "down"].includes(key) ? key : null);
+      if (direction && focused()?.pane === this.resizePane) {
+        run("pane.resize", { pane: this.resizePane, direction });
+      }
+      return;
+    }
+    if (this.mode === "navigate") return this.navigate(key, cx);
+    if (this.mode === "goto") return this.gotoKey(key, cx);
+    if (this.mode === "help") return this.helpKey(key, cx);
+    if (held) return;
+    const binding = prefixBindings.get(key);
+    if (binding) this.dispatch(binding, cx);
+    else this.back(cx);
+  }
+
+  dispatch(binding, cx) {
+    const { command, action, args } = binding;
+    const target = focused();
+    switch (action) {
+      case "cancel": return this.back(cx);
+      case "literal":
+        if (target?.terminal) run("terminal.send_key", { terminal: target.terminal, keys: prefixKey });
+        return this.back(cx);
+      case "help":
+        this.query = "";
+        this.show("help", cx);
+        return;
+      case "goto":
+        this.copy?.close();
+        this.copy = null;
+        this.query = "";
+        this.status = null;
+        this.selected = target?.pane;
+        this.show("goto", cx);
+        return;
+      case "navigate":
+        this.copy?.close();
+        this.copy = null;
+        this.origin = target;
+        this.candidate = target?.space;
+        this.show("navigate", cx);
+        return;
+      case "resize":
+        this.resizePane = target?.pane;
+        if (!this.resizePane) return this.dismiss();
+        this.show("resize", cx);
+        return;
+      case "copy":
+        if (this.copy) return this.back(cx);
+        if (!target?.pane || !target.terminal || target.shown) return this.dismiss();
+        this.beginCopy(target, cx);
+        return;
+      case "cycle": {
+        const cycle = panes().filter((pane) => pane.tab === target?.tab);
+        if (cycle.some((pane) => pane.zoomed) || cycle.length < 2) return this.dismiss();
+        const current = cycle.findIndex((pane) => pane.pane === target.pane);
+        if (current < 0) return this.dismiss();
+        const next = cycle[moveIndex(current, args.by, cycle.length)];
+        return this.dismiss(() => run("pane.focus", { pane: next.pane }));
+      }
+      case "selectTab": {
+        const space = spaces().find(({ id }) => id === target?.space);
+        const tab = space?.tabs[args.index - 1];
+        return this.dismiss(() => tab && run(command, { id: tab.id }));
+      }
+      case "selectSpace": {
+        const space = liveSpaces()[args.index - 1];
+        return this.dismiss(() => space && run(command, { id: space.id }));
+      }
+      case "moveSpace": {
+        const all = spaces();
+        const index = all.findIndex(({ id }) => id === target?.space);
+        const next = all[index + args.by];
+        return this.dismiss(() => {
+          if (index >= 0 && next && next.machine === all[index].machine) {
+            run("space.move", { id: target.space, index: next.index });
+          }
+        });
+      }
+      case "attention": {
+        const agent = agents().filter(({ status }) => status === "blocked" || status === "done")
+          .reduce((latest, candidate) => (!latest || candidate.seq > latest.seq ? candidate : latest), null);
+        return this.dismiss(() => agent && run("agent.focus", { terminal: agent.address }));
+      }
+      case "worktree":
+        return this.dismiss(() => {
+          if (target?.space) {
+            openOverlay({
+              mod: "worktree", kind: "dialog", width: 440, height: 260,
+              props: { space: target.space, folder: target.cwd, action: "new" },
+            });
+          }
+        });
+      case "popup":
+        return this.launch(args.program, target, cx);
+      default:
+        return this.dismiss(() => run(command, args));
+    }
+  }
+
+  navigate(key, cx) {
+    if (["escape", "ctrl-[", prefixKey].includes(key)) return this.dismiss();
+    const all = liveSpaces();
+    const index = all.findIndex(({ id }) => id === this.candidate);
+    if (key === "j" || key === "k") {
+      if (all.length) {
+        const next = index < 0 ? (key === "j" ? 0 : all.length - 1) : moveIndex(index, key === "j" ? 1 : -1, all.length);
+        this.candidate = all[next].id;
+        this.scroll.scroll_to_item(navigateBindings.length + next);
+        cx.notify();
+      }
+      return;
+    }
+    if (key === "enter") {
+      return this.dismiss(() => index >= 0 && run("space.select", { id: all[index].id }));
+    }
+    const activeId = focused()?.space;
+    const active = all.find(({ id }) => id === activeId);
+    if (index >= 0 && all[index].machine !== active?.machine) return;
+    if (/^[1-9]$/.test(key)) {
+      const space = all[Number(key) - 1];
+      if (space) this.dismiss(() => run("space.select", { id: space.id }));
+      return;
+    }
+    const direction = { h: "left", l: "right", left: "left", right: "right" }[key];
+    if (direction) return run("pane.go", { direction });
+    const binding = prefixBindings.get(key);
+    if (binding && binding.command !== "pane.go") this.dispatch(binding, cx);
+  }
+
+  beginCopy(target, cx) {
+    const copy = new CopySession(target);
+    this.copy = copy;
+    this.copyQueue = [];
+    this.show("copy", cx);
+    this.processCopy(cx, true);
+  }
+
+  processCopy(cx, starting = false) {
+    this.copyBusy = true;
+    cx.spawn(async (cx) => {
+      try {
+        if (starting && !await this.copy.start(() => this.sync())) return this.dismiss();
+        await this.drainCopy(cx);
+      } catch (error) {
+        console.log(`tui-keys: ${error}`);
+        this.dismiss();
+      } finally {
+        this.copyBusy = false;
+      }
+    });
+  }
+
+  async drainCopy(cx) {
+    while (!this.closed && this.copy && this.copyQueue.length) {
+      const key = this.copyQueue.shift();
+      if (this.mode !== "copy") {
+        this.key(key, cx);
+        continue;
+      }
+      if (key === prefixKey) {
+        this.show("prefix", cx);
+        continue;
+      }
+      const result = await this.copy.apply(key, () => this.sync());
+      if (this.closed) return;
+      if (result === "search") return this.dismiss(() => run("terminal.search"));
+      if (result) return this.dismiss();
+      cx.notify();
+    }
+  }
+
+  launch(program, target, cx) {
+    const context = spaces().find(({ id }) => id === target?.space);
+    const name = `tui-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    this.launchTarget = context?.machine ? `${context.machine}/${name}` : name;
+    this.copy?.close();
+    this.copy = null;
+    this.show("launching", cx);
+    cx.spawn(async () => {
+      try {
+        const result = await hc([
+          "run", "--bg", "--json", "--no-parent", "--rm", "--name", name,
+          ...(context?.machine ? ["--on", context.machine] : []),
+          ...(target?.cwd ? ["--cwd", target.cwd] : []),
+          "--", program,
+        ]);
+        const output = JSON.parse(result.stdout || "{}");
+        if (result.code !== 0 || !output.address) {
+          throw new Error(output.error?.message || result.stderr || "No terminal was started");
+        }
+        const terminal = output.address;
+        if (this.closed) {
+          await hc(["kill", terminal]);
+          return;
+        }
+        this.launchTarget = null;
+        this.dismiss(() => openOverlay({
+          kind: "dialog", modal: true, width: 0.9, height: 0.9,
+          layout: {
+            type: "column",
+            children: [
+              { type: "block", size: { px: 30 }, content: { mod, props: { terminal, program } } },
+              { type: "block", content: { terminal } },
+            ],
+          },
+        }));
+      } catch (error) {
+        this.dismiss(() => notify({ title: `Could not open ${program}`, body: String(error), level: "error" }));
+      }
+    });
+  }
+
+  startSearch(cx) {
+    const picker = this.mode === "goto";
+    this.editing = true;
+    if (picker) this.status = null;
+    this.input = InputState.new({ placeholder: "Type to filter…", value: this.query });
+    this.input.on("change", (_event, cx) => {
+      this.query = this.input.value();
+      this.selected = undefined;
+      this.scroll.scroll_to_item(0);
+      cx.notify();
+    });
+    this.input.on("blur", () => {
+      if (this.editing) this.dismiss();
+    });
+    if (picker) this.input.on("submit", () => this.acceptDestination());
+    this.input.focus();
+    cx.notify();
+  }
+
+  stopSearch(cx) {
+    this.editing = false;
+    this.handle.focus();
+    this.input.release();
+    this.input = null;
+    cx.notify();
+  }
+
+  helpKey(key, cx) {
+    if (key === "escape" && this.editing) return this.stopSearch(cx);
+    if (key === "escape") return this.back(cx);
+    if (key === "/" && !this.editing) this.startSearch(cx);
+    if (key === "ctrl-u" && this.editing) {
+      this.query = "";
+      this.input.set_value("");
+      this.scroll.scroll_to_item(0);
+      cx.notify();
+    }
+  }
+
+  gotoRows() {
+    return destinations(liveSpaces(), panes(), agents(), terminals(), this.query, this.status);
+  }
+
+  acceptDestination() {
+    const rows = this.gotoRows();
+    const target = rows.find(({ id }) => id === this.selected) ?? (!this.selected ? rows[0] : null);
+    if (target) this.dismiss(() => run(...target.action));
+  }
+
+  gotoKey(key, cx) {
+    if (key === "escape" && this.editing) return this.stopSearch(cx);
+    if (key === "escape") return this.dismiss();
+    if (!this.editing && key === "/") return this.startSearch(cx);
+    if (!this.editing && key === "enter") return this.acceptDestination();
+    if (!this.editing && (Object.hasOwn(statusKeys, key) || key === "a" || key === "backspace")) {
+      this.status = statusKeys[key] ?? null;
+      if (key !== "backspace") this.query = "";
+      this.selected = undefined;
+      this.scroll.scroll_to_item(0);
+      cx.notify();
+      return;
+    }
+    const rows = this.gotoRows();
+    if (!rows.length) return;
+    const current = Math.max(0, rows.findIndex(({ id }) => id === this.selected));
+    const delta = { up: -1, down: 1, "ctrl-p": -1, "ctrl-n": 1 }[key] ??
+      (!this.editing ? { k: -1, j: 1, "ctrl-u": -8, "ctrl-d": 8 }[key] : undefined);
+    let next = current;
+    if (delta) next = Math.min(rows.length - 1, Math.max(0, current + delta));
+    else if (!this.editing && ["left", "right"].includes(key)) next = adjacentGroup(rows, current, key === "right");
+    else if (!this.editing && key === "home") next = 0;
+    else if (!this.editing && ["end", "G"].includes(key)) next = rows.length - 1;
+    else return;
+    this.selected = rows[next].id;
+    this.scroll.scroll_to_item(next);
+    cx.notify();
+  }
+
+  guide(rows, t) {
+    return rows.map(({ key, label }) =>
+      h_flex().gap(12).items_center().min_h(22).flex_none()
+        .child(div().w(140).flex_none().text_color(t.accent).child(shortcut(key)))
+        .child(div().min_w(0).child(label)));
+  }
+
+  renderGoto(t) {
+    const rows = this.gotoRows();
+    const selected = rows.find(({ id }) => id === this.selected) ?? rows[0];
+    const list = rows.map((row, index) =>
+      h_flex().id(row.id).px(6).min_h(24).flex_none().gap(10).items_center().cursor_pointer()
+        .when(selected?.id === row.id, (el) => el.bg(t.selected))
+        .hover((el) => el.bg(t.hover))
+        .on_click(() => {
+          this.selected = row.id;
+          this.acceptDestination();
+        })
+        .child(div().w(138).flex_none().truncate().text_color(t.muted)
+          .child(index === 0 || rows[index - 1].space !== row.space ? row.group : ""))
+        .child(div().w(70).flex_none().truncate().text_color(t.muted).child(row.tab))
+        .child(div().flex_1().min_w(0).truncate().child(row.label))
+        .child(div().text_color(t[row.status] ?? t.dim).child(row.status ?? "")));
+    return {
+      rows: list,
+      hint: selected?.detail || (rows.length ? "" : "No matching panes"),
+    };
+  }
+
+  render() {
+    const t = theme();
+    if (props()?.program) return popupHeader(props(), t);
+    let rows;
+    let title;
+    let hint;
+    switch (this.mode) {
+      case "navigate": {
+        title = "Navigate";
+        const entries = liveSpaces();
+        rows = this.guide(modeHelp(navigateBindings), t).concat(entries.map((space, index) =>
+          div().id(space.id).px(6).min_h(24).flex_none()
+            .when(space.id === this.candidate, (el) => el.bg(t.selected))
+            .text_color(space.id === this.candidate ? t.accent : t.foreground)
+            .child(`${index < 9 ? `${index + 1}  ` : ""}${space.machine ? `${space.machine} / ` : ""}${space.name}`)));
+        break;
+      }
+      case "resize":
+        title = "Resize pane";
+        rows = this.guide(modeHelp(resizeBindings), t);
+        break;
+      case "copy":
+        title = this.copy?.anchor ? (this.copy.mode === "line" ? "Copy · line selection" : "Copy · character selection") : "Copy";
+        rows = [];
+        hint = "hjkl move · v/V select · y copy · / find · Esc/q exit";
+        break;
+      case "goto": {
+        title = "Go to pane or agent";
+        const picker = this.renderGoto(t);
+        rows = picker.rows;
+        hint = [picker.hint, "/ search · b/w/i/d filter · a all"].filter(Boolean).join(" · ");
+        break;
+      }
+      case "launching":
+        title = "Starting terminal…";
+        rows = [];
+        break;
+      case "help": {
+        title = "TUI keybinding help";
+        const query = (this.query ?? "").trim().toLowerCase();
+        const items = [
+          ...bindings,
+          ...modeHelp([...navigateBindings, ...resizeBindings, ...copyHelp]),
+        ];
+        rows = this.guide(items.filter(({ key, label }) =>
+          `${key} ${shortcut(key)} ${label}`.toLowerCase().includes(query)), t);
+        hint = "/ filter · Esc back";
+        break;
+      }
+      default:
+        title = "Ctrl+' · Prefix";
+        rows = this.guide(bindings.filter(({ args }) => !args?.index), t);
+        hint = "1–9 tabs · Alt+1–9 spaces · ? help · Esc cancel";
+    }
+    return v_flex().id(mod).track_focus(this.handle).gap(8).p(12).max_w(680)
+      .bg(t.popover).text_color(t.foreground).text_size(12)
+      .on_key_down((event, cx) => {
+        const key = keyName(event);
+        if (!key) return;
+        if (this.editing && !["escape", "up", "down", "ctrl-n", "ctrl-p"].includes(key) &&
+            !(this.mode === "help" && key === "ctrl-u")) return;
+        cx.stop_propagation();
+        this.key(key, cx, event.is_held);
+      })
+      .child(div().font_semibold().child(title))
+      .when(this.editing, (el) => el.child(Input.new(this.input).h(30).px(6).rounded(4).bg(t.background)))
+      .when(rows.length > 0, (el) => el.child(v_flex().id("tui-key-rows").min_h(0).max_h(308)
+        .overflow_y_scrollbar().track_scroll(this.scroll).children(rows)))
+      .when(Boolean(hint), (el) => el.child(div().min_h(18).flex_none().truncate().text_color(t.muted).child(hint)));
+  }
+}
