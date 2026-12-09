@@ -442,9 +442,8 @@ export default class TuiKeys extends View {
 
   guide(rows, t, columns = 1) {
     const keyWidth = this.mode === "prefix" ? 88 : 140;
-    const rowHeight = this.mode === "prefix" || this.mode === "help" ? 24 : 20;
     const entry = ({ key, label }) =>
-      h_flex().gap(10).items_center().min_h(rowHeight).min_w(0)
+      h_flex().gap(10).items_center().min_h(24).min_w(0)
         .child(div().w(keyWidth).flex_none().text_color(t.accent).child(shortcut(key)))
         .child(div().min_w(0).child(label));
     if (columns === 1) return rows.map((row) => entry(row).flex_none());
@@ -483,12 +482,14 @@ export default class TuiKeys extends View {
   render() {
     const t = theme();
     if (props()?.program) return popupHeader(props(), t);
-    const isGuide = this.mode === "prefix" || this.mode === "help";
+    const isKeyList = this.mode === "prefix" || this.mode === "help";
+    const isGuide = isKeyList || ["navigate", "resize", "copy"].includes(this.mode);
     const { width, height } = globalThis.window.viewport_size();
     const zoom = settings().zoom ?? 1;
-    const columns = isGuide && width / zoom >= 900 ? 2 : 1;
+    const columns = isKeyList && width / zoom >= 900 ? 2 : 1;
     const chromeHeight = this.editing ? 146 : 104;
-    const listHeight = isGuide ? Math.max(20, Math.floor(height * 0.8 / zoom - chromeHeight)) : 308;
+    const availableHeight = Math.max(24, Math.floor(height * 0.8 / zoom - chromeHeight));
+    const listHeight = isKeyList ? availableHeight : Math.min(308, availableHeight);
     let rows;
     let title;
     let hint;
@@ -540,7 +541,7 @@ export default class TuiKeys extends View {
         rows = this.guide(bindings.filter(({ args }) => !args?.index), t, columns);
         hint = "1–9 tabs · Alt+1–9 spaces · ? help · Esc cancel";
     }
-    if (isGuide) this.guideRowCount = rows.length;
+    if (isKeyList) this.guideRowCount = rows.length;
     return v_flex().id(mod).track_focus(this.handle).gap(8).p(12)
       .bg(t.popover).text_color(t.foreground).text_size(isGuide ? guideTextSize : 12)
       .on_key_down((event, cx) => {
