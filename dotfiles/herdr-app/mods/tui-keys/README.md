@@ -8,6 +8,8 @@ contains the mod and its bindings. [keys.json](../../keys.json)
 Press `Ctrl+'` to open Which-key, then press a command key. Press `Esc` to
 cancel. Pressing `Ctrl+'` twice sends the literal chord to the terminal.
 `Ctrl+b` goes directly to the terminal.
+Use the scrollbar or press `Home` and `End` to jump to either end of the
+Which-key and Help lists.
 
 ## Keybindings
 

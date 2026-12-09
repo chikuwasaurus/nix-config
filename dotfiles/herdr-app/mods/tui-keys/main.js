@@ -2,7 +2,7 @@ import { View, div } from "gpui-kit";
 import { Input, InputState, ScrollHandle, h_flex, v_flex } from "gpui-base";
 import {
   agents, checking, closeOverlay, focused, hc, machines, nextCommand, notify,
-  openOverlay, panes, props, run, spaces, terminals, theme, window,
+  openOverlay, panes, props, run, settings, spaces, terminals, theme, window,
 } from "herdr";
 import {
   bindings, copyHelp, directions, keyName, navigateBindings, prefixBindings,
@@ -135,6 +135,12 @@ export default class TuiKeys extends View {
 
   key(key, cx, held = false) {
     if (this.closed || !key || this.mode === "launching") return;
+    if ((this.mode === "prefix" || this.mode === "help") && !this.editing &&
+        (key === "home" || key === "end") && this.guideRowCount) {
+      this.scroll.scroll_to_item(key === "home" ? 0 : this.guideRowCount - 1);
+      cx.notify();
+      return;
+    }
     if (this.mode === "copy") {
       this.copyQueue.push(key);
       if (!this.copyBusy) this.processCopy(cx);
@@ -433,11 +439,21 @@ export default class TuiKeys extends View {
     cx.notify();
   }
 
-  guide(rows, t) {
-    return rows.map(({ key, label }) =>
-      h_flex().gap(12).items_center().min_h(22).flex_none()
-        .child(div().w(140).flex_none().text_color(t.accent).child(shortcut(key)))
-        .child(div().min_w(0).child(label)));
+  guide(rows, t, columns = 1) {
+    const keyWidth = this.mode === "prefix" ? 88 : 140;
+    const entry = ({ key, label }) =>
+      h_flex().gap(10).items_center().min_h(20).min_w(0)
+        .child(div().w(keyWidth).flex_none().text_color(t.accent).child(shortcut(key)))
+        .child(div().min_w(0).child(label));
+    if (columns === 1) return rows.map((row) => entry(row).flex_none());
+
+    const split = Math.ceil(rows.length / 2);
+    return rows.slice(0, split).map((row, index) => {
+      const next = rows[index + split];
+      return h_flex().gap(18).flex_none()
+        .child(entry(row).flex_1())
+        .child(next ? entry(next).flex_1() : div().flex_1());
+    });
   }
 
   renderGoto(t) {
@@ -465,6 +481,12 @@ export default class TuiKeys extends View {
   render() {
     const t = theme();
     if (props()?.program) return popupHeader(props(), t);
+    const isGuide = this.mode === "prefix" || this.mode === "help";
+    const { width, height } = globalThis.window.viewport_size();
+    const zoom = settings().zoom ?? 1;
+    const columns = isGuide && width / zoom >= 900 ? 2 : 1;
+    const chromeHeight = this.editing ? 108 : 70;
+    const listHeight = isGuide ? Math.max(20, Math.floor(height * 0.8 / zoom - chromeHeight)) : 308;
     let rows;
     let title;
     let hint;
@@ -507,16 +529,17 @@ export default class TuiKeys extends View {
           ...modeHelp([...navigateBindings, ...resizeBindings, ...copyHelp]),
         ];
         rows = this.guide(items.filter(({ key, label }) =>
-          `${key} ${shortcut(key)} ${label}`.toLowerCase().includes(query)), t);
+          `${key} ${shortcut(key)} ${label}`.toLowerCase().includes(query)), t, columns);
         hint = "/ filter · Esc back";
         break;
       }
       default:
         title = "Ctrl+' · Prefix";
-        rows = this.guide(bindings.filter(({ args }) => !args?.index), t);
+        rows = this.guide(bindings.filter(({ args }) => !args?.index), t, columns);
         hint = "1–9 tabs · Alt+1–9 spaces · ? help · Esc cancel";
     }
-    return v_flex().id(mod).track_focus(this.handle).gap(8).p(12).max_w(680)
+    if (isGuide) this.guideRowCount = rows.length;
+    return v_flex().id(mod).track_focus(this.handle).gap(8).p(12)
       .bg(t.popover).text_color(t.foreground).text_size(12)
       .on_key_down((event, cx) => {
         const key = keyName(event);
@@ -528,8 +551,10 @@ export default class TuiKeys extends View {
       })
       .child(div().font_semibold().child(title))
       .when(this.editing, (el) => el.child(Input.new(this.input).h(30).px(6).rounded(4).bg(t.background)))
-      .when(rows.length > 0, (el) => el.child(v_flex().id("tui-key-rows").min_h(0).max_h(308)
-        .overflow_y_scrollbar().track_scroll(this.scroll).children(rows)))
+      // Cap the wrapper so the native scrollable can measure all of its rows.
+      .when(rows.length > 0, (el) => el.child(v_flex().min_h(0).max_h(listHeight)
+        .child(v_flex().id("tui-key-rows").min_h(0).pr(12)
+          .overflow_y_scrollbar().mode("always").track_scroll(this.scroll).children(rows))))
       .when(Boolean(hint), (el) => el.child(div().min_h(18).flex_none().truncate().text_color(t.muted).child(hint)));
   }
 }
