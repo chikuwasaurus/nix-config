@@ -1,3 +1,4 @@
+import ctypes
 import io
 import logging
 import os
@@ -18,6 +19,12 @@ from model_download import MODELS, resolve_model_paths
 
 
 original_session_options = onnxruntime.SessionOptions
+
+libc = ctypes.CDLL("libc.so.6")
+
+malloc_trim = libc.malloc_trim
+malloc_trim.argtypes = [ctypes.c_size_t]
+malloc_trim.restype = ctypes.c_int
 
 
 def create_session_options():
@@ -110,9 +117,20 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+        inference_elapsed = perf_counter() - start
+
+        # Release temporary OCR data before trimming the heap.
+        del image, img, result, body
+
+        # Return unused heap memory to the operating system.
+        trim_start = perf_counter()
+        malloc_trim(0)
+        trim_elapsed = perf_counter() - trim_start
+
         logging.info(
-            "OCR completed in %.0f ms",
-            (perf_counter() - start) * 1000,
+            "OCR completed in %.0f ms (heap trim: %.1f ms)",
+            inference_elapsed * 1000,
+            trim_elapsed * 1000,
         )
 
 
