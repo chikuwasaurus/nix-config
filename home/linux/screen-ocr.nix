@@ -50,6 +50,11 @@ in
       Restart = "on-failure";
       RestartSec = 2;
       UMask = "0077";
+
+      Environment = [
+        "MALLOC_ARENA_MAX=2"
+      ];
+
     };
 
     Install.WantedBy = [ "default.target" ];
