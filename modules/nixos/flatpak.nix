@@ -40,6 +40,7 @@ in
         "com.obsproject.Studio"
         "net.ankiweb.Anki"
         "md.obsidian.Obsidian"
+        "com.discordapp.Discord"
         "com.ktechpit.omnidict"
         "com.github.johnfactotum.Foliate"
         "org.gnome.Papers"
