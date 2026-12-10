@@ -39,6 +39,7 @@
       "antigravity"
       "chatgpt"
       "claude"
+      "discord"
       "figma"
       "firefox"
       "flashspace"
