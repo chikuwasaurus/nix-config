@@ -22,6 +22,7 @@
       # and the Nix store. See README.md for enrollment instructions.
       authfile = "/etc/u2f_keys";
       cue = true;
+      cue_prompt = "🔑 Touch your security key to continue.";
       pinverification = 0;
       userpresence = 1;
     };
@@ -30,5 +31,10 @@
       enable = true;
       control = "sufficient";
     };
+  };
+
+  programs.yubikey-touch-detector = {
+    enable = true;
+    libnotify = true;
   };
 }
