@@ -18,6 +18,11 @@ const mod = "tui-keys";
 // Match the command palette's text size. GPUI applies the app's zoom.
 const paletteTextSize = 12.8;
 const guideRowHeight = 24;
+const twoColumnWidth = 648;
+const singleColumnMaxWidth = 520;
+const twoColumnMaxWidth = 800;
+const overlayPadding = 8;
+const palettePadding = 18;
 const idle = () => {};
 const prefixGuideBindings = [...prefixGuide(), ...listBindings];
 const paneCycleContext = "TuiKeysPaneCycle";
@@ -58,6 +63,7 @@ export default class TuiKeys extends View {
     this.overlay = props()?.overlay;
     this.mode = "prefix";
     if (props()?.program) return;
+    this.overlayWidth = 0;
     this.handle = cx.focus_handle();
     this.scroll = ScrollHandle.new();
     if (checking() || !this.overlay) return;
@@ -517,12 +523,11 @@ export default class TuiKeys extends View {
     if (props()?.program) return popupHeader(props(), t);
     const isPrefix = this.mode === "prefix";
     const isKeyList = isPrefix || this.mode === "help";
-    const { width, height } = globalThis.window.viewport_size();
     const zoom = settings().zoom ?? 1;
-    const columns = (isKeyList || this.mode === "copy") && width / zoom >= 900 ? 2 : 1;
-    const chromeHeight = this.editing ? 146 : 104;
-    const availableHeight = Math.max(guideRowHeight, Math.floor(height * 0.8 / zoom - chromeHeight));
-    const listHeight = isKeyList ? availableHeight : Math.min(this.mode === "copy" ? 192 : 308, availableHeight);
+    const availableWidth = this.overlayWidth / zoom - 2 * overlayPadding;
+    const columns = (isKeyList || this.mode === "copy") && availableWidth >= twoColumnWidth ? 2 : 1;
+    const maxWidth = columns === 2 ? twoColumnMaxWidth : singleColumnMaxWidth;
+    const listHeight = this.mode === "copy" ? 192 : 308;
     let rows;
     let title;
     let hint;
@@ -578,8 +583,14 @@ export default class TuiKeys extends View {
         rows = this.guide(guideRows(prefixGuideBindings), t, columns);
     }
     if (isKeyList) this.guideRowCount = rows.length;
-    return v_flex().id(mod).track_focus(this.handle).gap(8).p(12)
-      .bg(t.popover).text_color(t.foreground).text_size(paletteTextSize)
+    const palette = v_flex().id(mod).track_focus(this.handle).w_full().max_w(maxWidth).min_h(0).gap(10).py(palettePadding)
+      .bg(t.popover).border_1().border_color(t.border).rounded(8).shadow_lg().overflow_hidden()
+      .text_color(t.foreground).text_size(paletteTextSize)
+      .on_mouse_down_out(({ button }, cx) => {
+        if (button !== "left" && button !== "right") return;
+        cx.stop_propagation();
+        this.dismiss();
+      })
       .when(isPrefix || this.mode === "navigate", (el) => {
         el.key_context(paneCycleContext);
         for (const { keystroke, action } of paneCycleKeys) {
@@ -598,13 +609,23 @@ export default class TuiKeys extends View {
         cx.stop_propagation();
         this.key(key, cx, event.is_held);
       })
-      .child(div().font_semibold().child(title))
+      .child(div().mx(palettePadding).flex_none().font_semibold().child(title))
       .when(this.editing, (el) => el.child(Input.new(this.input)
-        .h(34).px(6).rounded(4).bg(t.background).text_size(paletteTextSize)))
-      // Cap the wrapper so the native scrollable can measure all of its rows.
-      .when(rows.length > 0, (el) => el.child(v_flex().min_h(0).max_h(listHeight)
-        .child(v_flex().id("tui-key-rows").min_h(0).pr(12)
+        .h(34).mx(palettePadding).flex_none().px(6).rounded(4).bg(t.background).text_size(paletteTextSize)))
+      // Pad the rows inside the viewport so the scrollbar stays at the panel edge.
+      .when(rows.length > 0, (el) => el.child(v_flex().min_h(0)
+        .when(!isKeyList, (el) => el.max_h(listHeight))
+        .child(v_flex().id("tui-key-rows").h_auto().min_h(0).px(palettePadding)
           .overflow_y_scrollbar().mode("always").track_scroll(this.scroll).children(rows))))
-      .when(Boolean(hint), (el) => el.child(div().min_h(18).flex_none().truncate().text_color(t.muted).child(hint)));
+      .when(Boolean(hint), (el) => el.child(div().mx(palettePadding).min_h(18).flex_none()
+        .truncate().text_color(t.muted).child(hint)));
+
+    return v_flex().id("tui-keys-overlay").w_full().min_h(0).p(overlayPadding).items_center()
+      .on_size_change(({ width }, cx) => {
+        if (width === this.overlayWidth) return;
+        this.overlayWidth = width;
+        cx.notify();
+      })
+      .child(palette);
   }
 }

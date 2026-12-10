@@ -4,8 +4,9 @@
   "overlay": {
     "kind": "popup",
     "at": "top",
-    "offset": 56,
-    "width": 0.72,
+    "offset": 48,
+    "frame": "none",
+    "width": 0.9,
     "height": 0.8
   }
 }
