@@ -89,6 +89,8 @@ tmbootpicker.efi
 **/herdr-app/mods/**/jsconfig.json
 !**/herdr-app/mods/tui-keys/
 !**/herdr-app/themes/
+**/herdr-app/themes/*
+!**/herdr-app/themes/catppuccin*
 
 # hunk
 **/hunk/state.json
