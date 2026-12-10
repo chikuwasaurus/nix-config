@@ -7,12 +7,26 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from socketserver import UnixStreamServer
 from time import perf_counter
+from unittest.mock import patch
 
 import numpy as np
+import onnxruntime
 from PIL import Image
 
 import ocr
 from model_download import MODELS, resolve_model_paths
+
+
+original_session_options = onnxruntime.SessionOptions
+
+
+def create_session_options():
+    options = original_session_options()
+
+    # Reduce memory retained by the CPU allocator.
+    options.enable_cpu_mem_arena = False
+
+    return options
 
 
 def load_models():
@@ -33,13 +47,18 @@ def load_models():
     # Resolve models using the upstream cache.
     resolve_model_paths(args, base / "model")
 
-    # Initialize inference sessions once.
-    return (
-        ocr.get_detector(args),
-        ocr.get_recognizer(args, args.rec_weights30),
-        ocr.get_recognizer(args, args.rec_weights50),
-        ocr.get_recognizer(args),
-    )
+    # Initialize inference sessions with reduced memory retention.
+    with patch.object(
+        onnxruntime,
+        "SessionOptions",
+        create_session_options,
+    ):
+        return (
+            ocr.get_detector(args),
+            ocr.get_recognizer(args, args.rec_weights30),
+            ocr.get_recognizer(args, args.rec_weights50),
+            ocr.get_recognizer(args),
+        )
 
 
 class Handler(BaseHTTPRequestHandler):
