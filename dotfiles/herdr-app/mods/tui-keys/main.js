@@ -16,8 +16,9 @@ import { adjacentGroup, destinations } from "./picker.js";
 
 const mod = "tui-keys";
 const guideTextSize = 15;
+// Match the command palette's primary rows. GPUI applies the app's zoom.
 const paletteTextSize = 12.8;
-const paletteShortcutSize = 11;
+const paletteRowHeight = 24; // 32
 const idle = () => {};
 const prefixGuideBindings = [...prefixGuide(), ...listBindings];
 const paneCycleContext = "TuiKeysPaneCycle";
@@ -469,10 +470,10 @@ export default class TuiKeys extends View {
   guide(rows, t, columns = 1) {
     const isPrefix = this.mode === "prefix";
     const keyWidth = isPrefix ? 88 : 140;
+    const rowHeight = isPrefix ? paletteRowHeight : 24;
     const entry = ({ key, label }) =>
-      h_flex().gap(10).items_center().min_h(24).min_w(0)
-        .child(div().w(keyWidth).flex_none().text_color(t.accent)
-          .when(isPrefix, (el) => el.text_size(paletteShortcutSize)).child(key))
+      h_flex().gap(10).items_center().min_h(rowHeight).min_w(0)
+        .child(div().w(keyWidth).flex_none().text_color(t.accent).child(key))
         .child(div().min_w(0).child(label));
     if (columns === 1) return rows.map((row) => entry(row).flex_none());
 
