@@ -15,10 +15,9 @@ import { CopySession } from "./copy.js";
 import { adjacentGroup, destinations } from "./picker.js";
 
 const mod = "tui-keys";
-const guideTextSize = 15;
-// Match the command palette's primary rows. GPUI applies the app's zoom.
+// Match the command palette's text size. GPUI applies the app's zoom.
 const paletteTextSize = 12.8;
-const paletteRowHeight = 24; // 32
+const guideRowHeight = 24;
 const idle = () => {};
 const prefixGuideBindings = [...prefixGuide(), ...listBindings];
 const paneCycleContext = "TuiKeysPaneCycle";
@@ -468,13 +467,11 @@ export default class TuiKeys extends View {
   }
 
   guide(rows, t, columns = 1) {
-    const isPrefix = this.mode === "prefix";
-    const keyWidth = isPrefix ? 88 : 140;
-    const rowHeight = isPrefix ? paletteRowHeight : 24;
+    const keyWidth = this.mode === "prefix" ? 88 : 140;
     const entry = ({ key, label }) =>
-      h_flex().gap(10).items_center().min_h(rowHeight).min_w(0)
-        .child(div().w(keyWidth).flex_none().text_color(t.accent).child(key))
-        .child(div().min_w(0).child(label));
+      h_flex().gap(10).items_center().min_h(guideRowHeight).min_w(0)
+        .child(div().w(keyWidth).max_w_2_5().flex_none().text_color(t.accent).child(key))
+        .child(div().flex_1().min_w(0).child(label));
     if (columns === 1) return rows.map((row) => entry(row).flex_none());
 
     const split = Math.ceil(rows.length / 2);
@@ -488,7 +485,7 @@ export default class TuiKeys extends View {
 
   guideSection(title, rows, t, columns = 1) {
     return [
-      div().min_h(24).flex_none().font_semibold().text_color(t.muted).child(title),
+      div().min_h(guideRowHeight).flex_none().font_semibold().text_color(t.muted).child(title),
       ...this.guide(rows, t, columns),
     ];
   }
@@ -497,7 +494,7 @@ export default class TuiKeys extends View {
     const rows = this.gotoRows();
     const selected = rows.find(({ id }) => id === this.selected) ?? rows[0];
     const list = rows.map((row, index) =>
-      h_flex().id(row.id).px(6).min_h(24).flex_none().gap(10).items_center().cursor_pointer()
+      h_flex().id(row.id).px(6).min_h(guideRowHeight).flex_none().gap(10).items_center().cursor_pointer()
         .when(selected?.id === row.id, (el) => el.bg(t.selected))
         .hover((el) => el.bg(t.hover))
         .on_click(() => {
@@ -520,13 +517,11 @@ export default class TuiKeys extends View {
     if (props()?.program) return popupHeader(props(), t);
     const isPrefix = this.mode === "prefix";
     const isKeyList = isPrefix || this.mode === "help";
-    const isGuide = isKeyList || ["navigate", "resize", "copy"].includes(this.mode);
-    const textSize = isGuide ? (isPrefix ? paletteTextSize : guideTextSize) : 12;
     const { width, height } = globalThis.window.viewport_size();
     const zoom = settings().zoom ?? 1;
     const columns = (isKeyList || this.mode === "copy") && width / zoom >= 900 ? 2 : 1;
     const chromeHeight = this.editing ? 146 : 104;
-    const availableHeight = Math.max(24, Math.floor(height * 0.8 / zoom - chromeHeight));
+    const availableHeight = Math.max(guideRowHeight, Math.floor(height * 0.8 / zoom - chromeHeight));
     const listHeight = isKeyList ? availableHeight : Math.min(this.mode === "copy" ? 192 : 308, availableHeight);
     let rows;
     let title;
@@ -536,7 +531,7 @@ export default class TuiKeys extends View {
         title = "Navigate";
         const { entries, canRunActions } = this.navigationContext();
         rows = this.guide(guideRows(navigateGuide(canRunActions)), t).concat(entries.map((space, index) =>
-          div().id(space.id).px(6).min_h(24).flex_none()
+          div().id(space.id).px(6).min_h(guideRowHeight).flex_none()
             .when(space.id === this.candidate, (el) => el.bg(t.selected))
             .text_color(space.id === this.candidate ? t.accent : t.foreground)
             .child(`${canRunActions && index < 9 ? `${index + 1}  ` : ""}${space.machine ? `${space.machine} / ` : ""}${space.name}`)));
@@ -584,7 +579,7 @@ export default class TuiKeys extends View {
     }
     if (isKeyList) this.guideRowCount = rows.length;
     return v_flex().id(mod).track_focus(this.handle).gap(8).p(12)
-      .bg(t.popover).text_color(t.foreground).text_size(textSize)
+      .bg(t.popover).text_color(t.foreground).text_size(paletteTextSize)
       .when(isPrefix || this.mode === "navigate", (el) => {
         el.key_context(paneCycleContext);
         for (const { keystroke, action } of paneCycleKeys) {
@@ -603,17 +598,13 @@ export default class TuiKeys extends View {
         cx.stop_propagation();
         this.key(key, cx, event.is_held);
       })
-      .child(div().font_semibold().when(isGuide && !isPrefix, (el) => el.text_size(17)).child(title))
+      .child(div().font_semibold().child(title))
       .when(this.editing, (el) => el.child(Input.new(this.input)
-        .h(isGuide ? 34 : 30).px(6).rounded(4).bg(t.background)
-        .when(isGuide, (el) => el.text_size(guideTextSize))))
+        .h(34).px(6).rounded(4).bg(t.background).text_size(paletteTextSize)))
       // Cap the wrapper so the native scrollable can measure all of its rows.
       .when(rows.length > 0, (el) => el.child(v_flex().min_h(0).max_h(listHeight)
         .child(v_flex().id("tui-key-rows").min_h(0).pr(12)
           .overflow_y_scrollbar().mode("always").track_scroll(this.scroll).children(rows))))
-      .when(Boolean(hint), (el) => el.child(div().min_h(18).flex_none().text_color(t.muted)
-        .when(isGuide, (el) => el.text_size(14))
-        .when(!isGuide, (el) => el.truncate())
-        .child(hint)));
+      .when(Boolean(hint), (el) => el.child(div().min_h(18).flex_none().truncate().text_color(t.muted).child(hint)));
   }
 }
