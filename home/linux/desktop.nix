@@ -22,16 +22,6 @@
 
       xrdb # Load X11 resources for HiDPI scaling under XWayland.
 
-      # Noctalia region OCR
-      grim
-      slurp
-      (tesseract.override {
-        enableLanguages = [
-          "jpn"
-          "eng"
-        ];
-      })
-
       (callPackage ../../packages/window-terminate {
         umbriel = inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default;
       })

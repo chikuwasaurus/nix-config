@@ -11,7 +11,6 @@ end = [
   "tray",
   "caffeine",
   "notifications",
-  "ocr",
   "screenshot",
   "recorder",
   "clipboard",
@@ -127,9 +126,6 @@ background_color = "surface_container"
 [nightlight]
 enabled = true
 
-[plugin_settings."fel/ocr"]
-languages = "jpn+eng"
-
 [plugin_settings."noctalia/screen_recorder"]
 audio_codec = "aac"
 copy_to_clipboard = true
@@ -148,7 +144,6 @@ enabled = [
   "noctalia/screen_recorder",
   "noctalia/wallhaven",
   "noctalia/umbriel-companion",
-  "fel/ocr"
   # "local/haas-dictation",
 ]
 
@@ -241,19 +236,16 @@ format = "%a %b %e %H:%M"
 [widget.nocthaas]
 type = "local/haas-dictation:haas-dictation"
 
-[widget.ocr]
-type = "fel/ocr:ocr"
-
 [widget.privacy]
 active_color = "error"
 # hide_inactive = true
 
 [widget.recorder]
-enabled = true
+enabled = false
 type = "noctalia/screen_recorder:recorder"
 
 [widget.screenshot]
-enabled = true
+enabled = false
 
 [widget.taskbar]
 group_by_workspace = true
