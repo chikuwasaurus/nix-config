@@ -1,9 +1,9 @@
 {
   lib,
   writeShellApplication,
-  ndlocr-lite,
   grim,
   slurp,
+  curl,
   wl-clipboard,
   libnotify,
 }:
@@ -12,9 +12,9 @@ writeShellApplication {
   name = "screen-ocr";
 
   runtimeInputs = [
-    ndlocr-lite
     grim
     slurp
+    curl
     wl-clipboard
     libnotify
   ];

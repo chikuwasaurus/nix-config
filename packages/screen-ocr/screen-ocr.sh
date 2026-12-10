@@ -1,19 +1,31 @@
 # Select a screen region.
 region=$(slurp) || exit 0
 
-# Create a temporary workspace.
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+# Capture and recognize the selected region.
+if ! text=$(
+  grim -g "$region" - |
+    curl \
+      --silent \
+      --show-error \
+      --fail \
+      --max-time 60 \
+      --noproxy '*' \
+      --unix-socket "$XDG_RUNTIME_DIR/ndlocr-lite.sock" \
+      --header "Content-Type: image/png" \
+      --data-binary @- \
+      http://localhost/ocr
+); then
+  notify-send -u critical "OCR" "Text recognition failed"
+  exit 1
+fi
 
-# Capture the selected region.
-grim -g "$region" "$tmp/capture.png"
-
-# Recognize text locally.
-ndlocr-lite \
-  --sourceimg "$tmp/capture.png" \
-  --output "$tmp/out"
+# Preserve the clipboard when no text is recognized.
+if [[ -z "$text" ]]; then
+  notify-send "OCR" "No text recognized"
+  exit 0
+fi
 
 # Copy the recognized text.
-wl-copy <"$tmp/out/capture.txt"
+printf '%s' "$text" | wl-copy
 
 notify-send "OCR" "Text copied to clipboard"

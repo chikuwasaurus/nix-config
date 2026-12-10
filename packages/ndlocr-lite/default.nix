@@ -38,7 +38,12 @@ let
     mkApplication
     ;
 in
-mkApplication {
+(mkApplication {
   inherit venv;
   package = pythonSet.ndlocr-lite;
-}
+}).overrideAttrs
+  (old: {
+    passthru = (old.passthru or { }) // {
+      inherit venv;
+    };
+  })

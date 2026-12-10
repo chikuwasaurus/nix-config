@@ -35,12 +35,6 @@
       (callPackage ../../packages/window-terminate {
         umbriel = inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default;
       })
-
-      (callPackage ../../packages/screen-ocr {
-        ndlocr-lite = callPackage ../../packages/ndlocr-lite {
-          inherit inputs;
-        };
-      })
     ];
 
     pointerCursor = {

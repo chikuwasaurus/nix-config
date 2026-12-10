@@ -13,6 +13,7 @@
     ./fcitx5.nix
     ./firefox.nix
     ./keyd.nix
+    ./screen-ocr.nix
   ];
 
   home = {
