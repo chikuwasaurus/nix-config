@@ -1,5 +1,19 @@
-{ inputs, username, ... }:
+{
+  inputs,
+  username,
+  pkgs,
+  ...
+}:
 
+let
+  system = pkgs.stdenv.hostPlatform.system;
+  umbrielPkgs = inputs.umbriel.inputs.nixpkgs.legacyPackages.${system};
+
+  umbriel = import ../../packages/umbriel {
+    umbriel = inputs.umbriel.packages.${system}.default;
+    inherit (umbrielPkgs) wlroots_0_20;
+  };
+in
 {
   imports = [
     inputs.noctalia.nixosModules.default
@@ -13,7 +27,11 @@
       enable = true;
       withUWSM = true;
     };
-    umbriel.enable = true;
+
+    umbriel = {
+      enable = true;
+      package = umbriel;
+    };
 
     luciole.enable = true;
 

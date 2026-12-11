@@ -1,0 +1,17 @@
+diff --git a/types/wlr_keyboard.c b/types/wlr_keyboard.c
+index adc705db5..d9807fa0a 100644
+--- a/types/wlr_keyboard.c
++++ b/types/wlr_keyboard.c
+@@ -210,7 +210,11 @@ bool wlr_keyboard_set_keymap(struct wlr_keyboard *kb, struct xkb_keymap *keymap)
+ 		return false;
+ 	}
+ 
+-	char *keymap_str = xkb_keymap_get_as_string(keymap, XKB_KEYMAP_FORMAT_TEXT_V1);
++	char *keymap_str = xkb_keymap_get_as_string2(
++		keymap,
++		XKB_KEYMAP_FORMAT_TEXT_V1,
++		XKB_KEYMAP_SERIALIZE_KEEP_UNUSED
++	);
+ 	if (keymap_str == NULL) {
+ 		wlr_log(WLR_ERROR, "Failed to get string version of keymap");
+ 		goto error_xkb_state;
