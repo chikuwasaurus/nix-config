@@ -83,6 +83,9 @@ tmbootpicker.efi
 **/herdr-app/*
 !**/herdr-app/settings.json
 !**/herdr-app/keys.json
+!**/herdr-app/layouts/
+**/herdr-app/layouts/*
+!**/herdr-app/layouts/custom.json
 !**/herdr-app/mods/
 **/herdr-app/mods/*
 **/herdr-app/mods/**/gpui-kit.d.ts
