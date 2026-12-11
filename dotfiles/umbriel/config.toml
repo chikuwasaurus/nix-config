@@ -30,10 +30,9 @@ autostart = [
   # xrdb uses the DISPLAY set by Umbriel to load Xft.dpi into its XWayland server.
   # Home Manager generates ~/.Xresources from xresources.properties in home/linux/desktop.nix.
   "xrdb -merge ~/.Xresources",
-  "ghostty",
-  "gtk-launch Mitos ~/Projects/nix-config",
-  "google-chrome",
+  "herdr-app",
   "chatgpt",
+  "google-chrome",
 ]
 xwayland = true
 # Sharp X11 apps and games on scaled outputs; they see physical resolutions.
