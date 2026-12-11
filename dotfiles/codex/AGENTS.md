@@ -34,14 +34,18 @@
 
 ## Version Control
 
-- Follow mitchellh style commit message over Conventional Commits:
+- Follow the mitchellh commit message style rather than Conventional Commits.
 - Use component-based commit messages in the form `<scope>: <description>`.
 - Use component or subsystem names as scopes rather than change types.
 - Omit the scope when the change is self-explanatory.
 - Write concise, lowercase descriptions in the imperative mood without trailing
   periods.
 - Explain the rationale in the commit body when necessary.
-- Do not commit or push changes unless explicitly requested.
+- Split changes into logically coherent commits, each focused on a single purpose.
+- Commit completed and verified changes without requiring explicit approval.
+- Do not include unrelated user changes in commits.
+- Do not amend or rewrite existing commits unless explicitly requested.
+- Do not push changes unless explicitly requested.
 - Do not overwrite or revert unrelated user changes.
 
 ## Communication
