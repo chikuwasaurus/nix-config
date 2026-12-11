@@ -11,7 +11,6 @@
     ./desktop.nix
     ./dictation.nix
     ./fcitx5.nix
-    ./firefox.nix
     ./keyd.nix
     ./screen-ocr.nix
   ];
@@ -44,6 +43,17 @@
   };
 
   programs = {
+    firefox = {
+      enable = true;
+
+      profiles.default = {
+        settings = {
+          # Enable experimental PWA-style taskbar tabs.
+          "browser.taskbarTabs.enabled" = true;
+        };
+      };
+    };
+
     ghostty = {
       enable = true;
       package = inputs.ghostty.packages.${pkgs.stdenv.hostPlatform.system}.default;
