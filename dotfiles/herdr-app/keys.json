@@ -1,5 +1,6 @@
 {
   "global": {
+    "cmd-,": "app.settings",
     "alt-1": "space.select:1",
     "alt-2": "space.select:2",
     "alt-3": "space.select:3",
@@ -62,6 +63,9 @@
     "ctrl-'": "mod.open:tui-keys"
   },
   "terminal": {
+    "cmd-a": "terminal.select_all",
+    "cmd-c": "terminal.copy",
+    "cmd-v": "terminal.paste",
     "ctrl-backspace": "send:\u0017",
     "ctrl-left": "send:\u001bb",
     "ctrl-right": "send:\u001bf",
