@@ -118,12 +118,6 @@
       pkgsFor = system: nixpkgs.legacyPackages.${system};
     in
     {
-      packages.x86_64-linux.speech-cpp =
-        nixpkgs.legacyPackages.x86_64-linux.callPackage ./packages/speech-cpp
-          {
-            src = inputs.speech-cpp;
-          };
-
       nixosConfigurations.beelink = nixpkgs.lib.nixosSystem {
         specialArgs = {
           inherit inputs;

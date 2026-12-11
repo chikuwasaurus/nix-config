@@ -12,15 +12,18 @@
    nix flake update speech-cpp
    ```
 
-4. Build and verify the package.
+4. Rebuild the Beelink configuration.
 
    ```sh
-   nix build .#speech-cpp
-   ./result/bin/speech --version
-   ./result/bin/speech devices
+   sudo nixos-rebuild switch --flake .#beelink
    ```
 
-5. Rebuild the NixOS or Home Manager configuration.
+5. Verify the installed package.
+
+   ```sh
+   speech --version
+   speech devices
+   ```
 
 ## Updating Models
 
