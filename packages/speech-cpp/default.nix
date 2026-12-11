@@ -15,7 +15,7 @@
 
 stdenv.mkDerivation {
   pname = "speech-cpp";
-  version = "0.11.3";
+  version = "0.16.0";
 
   inherit src;
 

@@ -986,17 +986,17 @@
     "speech-cpp": {
       "flake": false,
       "locked": {
-        "lastModified": 1795962857,
-        "narHash": "sha256-42pF5++MsAC/zn3obsj9WscQUojWfs6ZydzqVZYqc94=",
-        "ref": "refs/tags/v0.11.3",
-        "rev": "d4b53e6091d28e0f127e718aec06eaa433f407dd",
-        "revCount": 214,
+        "lastModified": 1796924254,
+        "narHash": "sha256-qwsn63ySW4DIUmOESRCTA7Z9p+AImkTMiIUWlPCOIHw=",
+        "ref": "refs/tags/v0.16.0",
+        "rev": "3df264cca15af28d5e3b43556ceb96f75ab10f51",
+        "revCount": 239,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/nyosegawa/speech.cpp"
       },
       "original": {
-        "ref": "refs/tags/v0.11.3",
+        "ref": "refs/tags/v0.16.0",
         "submodules": true,
         "type": "git",
         "url": "https://github.com/nyosegawa/speech.cpp"
