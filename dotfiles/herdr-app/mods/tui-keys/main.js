@@ -2,7 +2,7 @@ import { View, div } from "gpui-kit";
 import { Input, InputState, ScrollHandle, h_flex, v_flex } from "gpui-base";
 import {
   agents, checking, closeOverlay, focused, hc, machines, nextCommand, notify,
-  openOverlay, panes, props, run, settings, spaces, terminals, theme, window,
+  openOverlay, panes, props, run, settings, spaces, terminals, theme, window as appWindow,
 } from "herdr";
 import {
   copyBindings, copyGuide, copyKeys, directionKeys, gotoBindings, gotoKeys, gotoSearchBindings,
@@ -18,6 +18,7 @@ const mod = "tui-keys";
 // Match the command palette's text size. GPUI applies the app's zoom.
 const paletteTextSize = 12.8;
 const guideRowHeight = 24;
+const overlayWidthFraction = 0.9; // Matches overlay.width in mod.json.
 const twoColumnWidth = 648;
 const singleColumnMaxWidth = 520;
 const twoColumnMaxWidth = 800;
@@ -63,7 +64,6 @@ export default class TuiKeys extends View {
     this.overlay = props()?.overlay;
     this.mode = "prefix";
     if (props()?.program) return;
-    this.overlayWidth = 0;
     this.handle = cx.focus_handle();
     this.scroll = ScrollHandle.new();
     if (checking() || !this.overlay) return;
@@ -96,7 +96,7 @@ export default class TuiKeys extends View {
   watchFocus(cx) {
     if (this.closed || this.mode === "launching") return;
     const target = focused();
-    if (!window()?.active || (!this.editing && !this.handle.is_focused())) {
+    if (!appWindow()?.active || (!this.editing && !this.handle.is_focused())) {
       this.dismiss();
       return;
     }
@@ -524,7 +524,9 @@ export default class TuiKeys extends View {
     const isPrefix = this.mode === "prefix";
     const isKeyList = isPrefix || this.mode === "help";
     const zoom = settings().zoom ?? 1;
-    const availableWidth = this.overlayWidth / zoom - 2 * overlayPadding;
+    const overlayWidth = this.overlayWidth ??
+      (this.overlay ? window.viewport_size().width * overlayWidthFraction : 0);
+    const availableWidth = overlayWidth / zoom - 2 * overlayPadding;
     const columns = (isKeyList || this.mode === "copy") && availableWidth >= twoColumnWidth ? 2 : 1;
     const maxWidth = columns === 2 ? twoColumnMaxWidth : singleColumnMaxWidth;
     const listHeight = this.mode === "copy" ? 192 : 308;
