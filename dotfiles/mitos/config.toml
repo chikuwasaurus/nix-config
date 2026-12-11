@@ -66,8 +66,8 @@ p = "goto_previous_buffer"
 g = "buffer_picker"
 c = ":new"
 # Buffer reordering
-C-p = ":buffer-move-previous"
-C-n = ":buffer-move-next"
+A-p = ":buffer-move-previous"
+A-n = ":buffer-move-next"
 # Window management
 "-" = "split_down"
 x = "close_view"
