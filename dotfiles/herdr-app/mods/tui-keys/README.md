@@ -21,7 +21,7 @@ corresponds to an App Space.
 | Operation | Keys | Herdr App behavior |
 | --- | --- | --- |
 | Create, rename, or close a workspace | `Shift+n/w/d` | Uses the standard Space commands and confirmation dialog. |
-| Switch workspaces | `Alt+j/k`, `Alt+1–9` | Uses the standard Space commands in the App's machine-grouped order. |
+| Switch workspaces | `.` / `,`, or `w` then `1–9` | Steps to the next or previous Space, or selects it by number in the App's machine-grouped order. |
 | Reorder workspaces | `Ctrl+j/k` | App extension. Moves the current Space within its machine's group. |
 | Create, switch, rename, or close tabs | `c`, `n/p`, `1–9`, `Shift+t/x` | Uses standard Tab commands. Next and previous follow the App's settled-tab behavior. |
 | Reorder tabs | `Ctrl+p/n` | Uses `tab.move`. |
@@ -38,6 +38,10 @@ corresponds to an App Space.
 | Create a worktree | `Shift+g` | Opens the standard New Worktree dialog. Open and Remove are available in the App menus. |
 | Open a temporary terminal | `Alt+g/y/s` | Runs lazygit, yazi, or scooter on the current machine in the active pane's working directory. |
 | Open scrollback in an editor | `e` | Unavailable through the current App API. |
+
+The App also accepts `Alt+j/k` and `Alt+1–9` after the prefix when those
+shortcuts reach it. On macOS, OmniWM uses the corresponding Option chords
+for window focus and workspace selection.
 
 Indexed agent selection, last-pane focus, direct directional resize, pane
 clearing, and arbitrary plugin actions are unbound in the current TUI

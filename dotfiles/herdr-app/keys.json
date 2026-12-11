@@ -76,8 +76,8 @@
   "mod:tui-keys": {
     "ctrl-'": "tui-keys.ctrl-'",
     "escape": "tui-keys.escape",
-    "alt-j": "tui-keys.alt-j",
-    "alt-k": "tui-keys.alt-k",
+    "alt-j": "tui-keys..",
+    "alt-k": "tui-keys.,",
     "alt-1": "tui-keys.alt-1",
     "alt-2": "tui-keys.alt-2",
     "alt-3": "tui-keys.alt-3",
