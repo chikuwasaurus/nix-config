@@ -117,6 +117,8 @@ tmbootpicker.efi
 # omniwm
 **/omniwm/*
 !**/omniwm/init.luau
+!**/omniwm/journal-scratchpad.luau
+!**/omniwm/startup.luau
 !**/omniwm/settings.luau
 !**/omniwm/shell/
 **/omniwm/shell/*
