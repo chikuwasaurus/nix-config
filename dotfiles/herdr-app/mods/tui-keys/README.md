@@ -8,8 +8,13 @@ contains the mod and its bindings. [keys.json](../../keys.json)
 Press `Ctrl+'` to open Which-key, then press a command key. Press `Esc` to
 cancel. Pressing `Ctrl+'` twice sends the literal chord to the terminal.
 `Ctrl+b` goes directly to the terminal.
-Use the scrollbar or press `Home` and `End` to jump to either end of the
-Which-key and Help lists.
+In Which-key, Help, Navigate, and Resize, use `PageUp` / `PageDown` to scroll
+by about a page, `Ctrl+U` / `Ctrl+D` by about half a page, and `Home` / `End`
+to jump to either end. In Which-key, Help, and Resize, `Ctrl+P` / `Ctrl+N`
+scrolls by about a row.
+In Copy, `Ctrl+P` / `Ctrl+N` scrolls the key guide. In Goto,
+`PageUp` / `PageDown` and `Ctrl+U` / `Ctrl+D` scroll the list by about a page
+and half a page respectively. `Ctrl+P` / `Ctrl+N` moves the selection.
 Help groups searchable bindings by mode. Navigate lists additional commands
 below its Space candidates, and Goto lists its keys below the results.
 
@@ -24,10 +29,10 @@ corresponds to an App Space.
 | Switch workspaces | `.` / `,`, or `w` then `1–9` | Steps to the next or previous Space, or selects it by number in the App's machine-grouped order. |
 | Reorder workspaces | `Ctrl+j/k` | App extension. Moves the current Space within its machine's group. |
 | Create, switch, rename, or close tabs | `c`, `n/p`, `1–9`, `Shift+t/x` | Uses standard Tab commands. Next and previous follow the App's settled-tab behavior. |
-| Reorder tabs | `Ctrl+p/n` | Uses `tab.move`. |
+| Reorder tabs | `Alt+p/n` | Uses `tab.move`. |
 | Split, focus, swap, or cycle panes | `v`, `-`, `h/j/k/l`, `Shift+h/j/k/l`, `Tab` / `Shift+Tab` | Splits right or down and uses the App's directional focus rules. |
 | Rename, close, or zoom a pane | `Shift+p`, `x`, `z` | Uses standard Pane commands. |
-| Navigate Spaces and panes | `w` | `j/k` previews a Space in the overlay, `Enter` confirms it, and `1–9` selects it directly. `h/l` and the left/right arrows move pane focus immediately. `Tab` / `Shift+Tab` cycles panes and exits. `Esc`, `Ctrl+[`, or `Ctrl+'` discards the preview. |
+| Navigate Spaces and panes | `w` | `Ctrl+P` / `Ctrl+N` or `k/j` previews the previous or next Space, `Enter` confirms it, and `1–9` selects it directly. `h/l` and the left/right arrows move pane focus immediately. `Tab` / `Shift+Tab` cycles panes and exits. `Esc`, `Ctrl+[`, or `Ctrl+'` discards the preview. |
 | Resize panes | `r` | Hold or repeat `h/j/k/l` or the arrow keys. Exit with `r`, `Enter`, or `Esc`. The App moves the divider by 40 px per step. The TUI uses 5% of the split ratio. |
 | Copy from scrollback | `[` | Supports cell, word, paragraph, line-end, and page motions, plus character and line selection. |
 | Find terminal text | `/` or `?` in Copy | Opens the standard Find bar. `Enter` and `Shift+Enter` move between matches. |

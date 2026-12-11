@@ -6,7 +6,7 @@ import {
 } from "herdr";
 import {
   copyBindings, copyGuide, copyKeys, directionKeys, gotoBindings, gotoKeys, gotoSearchBindings,
-  gotoSearchKeys, guideRows, helpBindings, helpKeys, helpSearchBindings, helpSearchKeys,
+  gotoSearchKeys, guideRows, guideScrollRow, helpBindings, helpKeys, helpSearchBindings, helpSearchKeys,
   keyName, listBindings, listKeys, navigateBindings, navigateGuide, navigateKeys,
   navigatePrefixBindings, prefixBindings, prefixGuide, prefixKey, previewActions,
   resizeBindings, resizeKeys, statusKeys,
@@ -39,6 +39,14 @@ const helpSections = [
   ["Goto", gotoBindings],
   ["Goto search", gotoSearchBindings],
 ];
+const guideScrollBindings = {
+  prefix: listKeys,
+  help: listKeys,
+  navigate: new Map([...listKeys].filter(([key]) => !navigateKeys.has(key))),
+  resize: listKeys,
+  copy: new Map([...listKeys].filter(([key]) => !copyKeys.has(key))),
+  goto: new Map([...listKeys].filter(([key]) => !gotoKeys.has(key))),
+};
 
 function liveSpaces() {
   const ready = new Set(machines().filter(({ layout }) => layout === "ready").map(({ name }) => name));
@@ -66,6 +74,7 @@ export default class TuiKeys extends View {
     if (props()?.program) return;
     this.handle = cx.focus_handle();
     this.scroll = ScrollHandle.new();
+    this.guideRowHeights = [];
     if (checking() || !this.overlay) return;
 
     this.origin = focused();
@@ -159,13 +168,21 @@ export default class TuiKeys extends View {
     else this.dismiss();
   }
 
+  scrollGuide(key, cx) {
+    const { height: viewport } = this.scroll.viewport_size();
+    const { y } = this.scroll.offset();
+    const zoom = settings().zoom ?? 1;
+    const heights = Array.from({ length: this.guideRowCount }, (_, index) =>
+      this.guideRowHeights[index] / zoom || guideRowHeight);
+    const row = guideScrollRow(heights, y, viewport, key);
+    this.scroll.scroll_to_item(row);
+    cx.notify();
+  }
+
   key(key, cx, held = false) {
     if (this.closed || !key || this.mode === "launching") return;
-    if ((this.mode === "prefix" || this.mode === "help") && !this.editing &&
-        listKeys.has(key) && this.guideRowCount) {
-      this.scroll.scroll_to_item(key === "home" ? 0 : this.guideRowCount - 1);
-      cx.notify();
-      return;
+    if (!this.editing && guideScrollBindings[this.mode]?.has(key) && this.guideRowCount) {
+      return this.scrollGuide(key, cx);
     }
     if (this.mode === "copy") {
       this.copyQueue.push(key);
@@ -287,9 +304,10 @@ export default class TuiKeys extends View {
     if (action === "cancel") return this.dismiss();
     const { entries, index, activeMachine, canRunActions } = this.navigationContext();
     if (!canRunActions && !previewActions.has(action)) return;
-    if (action === "preview") {
+    if (action === "previewPrevious" || action === "previewNext") {
       if (entries.length) {
-        const next = index < 0 ? (key === "j" ? 0 : entries.length - 1) : moveIndex(index, key === "j" ? 1 : -1, entries.length);
+        const forward = action === "previewNext";
+        const next = index < 0 ? (forward ? 0 : entries.length - 1) : moveIndex(index, forward ? 1 : -1, entries.length);
         this.candidate = entries[next].id;
         this.scroll.scroll_to_item(navigateGuide(entries[next].machine === activeMachine).length + next);
         cx.notify();
@@ -461,7 +479,7 @@ export default class TuiKeys extends View {
     const rows = this.gotoRows();
     if (!rows.length) return;
     const current = Math.max(0, rows.findIndex(({ id }) => id === this.selected));
-    const delta = { previous: -1, next: 1, page: key === "ctrl-u" ? -8 : 8 }[action];
+    const delta = { previous: -1, next: 1 }[action];
     let next = current;
     if (delta) next = Math.min(rows.length - 1, Math.max(0, current + delta));
     else if (action === "group") next = adjacentGroup(rows, current, key === "right");
@@ -584,7 +602,11 @@ export default class TuiKeys extends View {
         title = "Ctrl+' · Prefix";
         rows = this.guide(guideRows(prefixGuideBindings), t, columns);
     }
-    if (isKeyList) this.guideRowCount = rows.length;
+    if (!isKeyList && !this.editing && guideScrollBindings[this.mode]) {
+      const scrollBindings = new Set(guideScrollBindings[this.mode].values());
+      rows.push(...this.guide(guideRows([...scrollBindings]), t, columns));
+    }
+    this.guideRowCount = rows.length;
     const palette = v_flex().id(mod).track_focus(this.handle).w_full().max_w(maxWidth).min_h(0).gap(10).py(palettePadding)
       .bg(t.popover).border_1().border_color(t.border).rounded(8).shadow_lg().overflow_hidden()
       .text_color(t.foreground).text_size(paletteTextSize)
@@ -618,7 +640,10 @@ export default class TuiKeys extends View {
       .when(rows.length > 0, (el) => el.child(v_flex().min_h(0)
         .when(!isKeyList, (el) => el.max_h(listHeight))
         .child(v_flex().id("tui-key-rows").h_auto().min_h(0).px(palettePadding)
-          .overflow_y_scrollbar().mode("always").track_scroll(this.scroll).children(rows))))
+          .overflow_y_scrollbar().mode("always").track_scroll(this.scroll)
+          .children(rows.map((row, index) => v_flex().id(`guide-row-${index}`).flex_none().min_w(0)
+            .on_size_change(({ height }) => { this.guideRowHeights[index] = height; })
+            .child(row))))))
       .when(Boolean(hint), (el) => el.child(div().mx(palettePadding).min_h(18).flex_none()
         .truncate().text_color(t.muted).child(hint)));
 

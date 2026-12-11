@@ -47,8 +47,8 @@ export const bindings = [
   command("x", "Close pane", "pane.close"),
   command("T", "Rename tab", "tab.rename"),
   command("X", "Close tab", "tab.close"),
-  command("ctrl-n", "Move tab right", "tab.move", { by: 1 }),
-  command("ctrl-p", "Move tab left", "tab.move", { by: -1 }),
+  command("alt-n", "Move tab right", "tab.move", { by: 1 }),
+  command("alt-p", "Move tab left", "tab.move", { by: -1 }),
   ...numbered("", "Tab", "tab.select", "selectTab"),
   command("N", "New space", "space.new"),
   command("W", "Rename space", "space.rename"),
@@ -111,11 +111,38 @@ export function prefixGuide(entries = bindings) {
   return rows;
 }
 
-export const listBindings = [group(["home", "end"], "Jump to the first / last guide row", "scroll")];
+export const listBindings = [
+  group(["ctrl-p", "ctrl-n"], "Scroll up / down a row", "scroll"),
+  group(["pageup", "pagedown"], "Scroll up / down a page", "scroll"),
+  group(["ctrl-u", "ctrl-d"], "Scroll up / down half a page", "scroll"),
+  group(["home", "end"], "Jump to the first / last guide row", "scroll"),
+];
 export const listKeys = keyMap(listBindings);
 
+export function guideScrollRow(heights, top, viewport, key) {
+  if (key === "home") return 0;
+  if (key === "end") return heights.length - 1;
+
+  const pages = pageSteps[key] ?? 0;
+  const up = pages < 0 || key === "ctrl-p";
+  const edge = top + (up ? 0 : viewport);
+  const target = edge + pages * viewport;
+  const tolerance = 0.01;
+  let bottom = 0;
+  let previous = 0;
+  for (const [index, height] of heights.entries()) {
+    const start = bottom;
+    bottom += height;
+    if (up && start > target + tolerance) return previous;
+    if (up && start < edge - tolerance) previous = index;
+    if (!up && bottom > edge + tolerance && bottom >= target - tolerance) return index;
+  }
+  return up ? previous : heights.length - 1;
+}
+
 export const navigateBindings = [
-  group(["j", "k"], "Preview next / previous Space", "preview"),
+  group(["k", "ctrl-p"], "Preview previous Space", "previewPrevious"),
+  group(["j", "ctrl-n"], "Preview next Space", "previewNext"),
   group(["enter"], "Confirm Space", "confirm"),
   group(["escape", "ctrl-[", prefixKey], "Cancel Space preview", "cancel"),
   group(["h", "left"], "Focus pane left", "left"),
@@ -127,7 +154,7 @@ export const navigateKeys = keyMap(navigateBindings);
 export const navigatePrefixBindings = new Map(bindings
   .filter(({ key, command }) => !navigateKeys.has(key) && command !== "pane.go")
   .map((binding) => [binding.key, binding]));
-export const previewActions = new Set(["preview", "confirm", "cancel"]);
+export const previewActions = new Set(["previewPrevious", "previewNext", "confirm", "cancel"]);
 export const navigateGuide = (canRunActions) =>
   navigateBindings.filter(({ action }) => canRunActions || previewActions.has(action));
 
@@ -182,7 +209,6 @@ export const gotoBindings = [
   group(["escape"], "Close Goto", "close"),
   group(["/"], "Search panes", "search"),
   group(["left", "right"], "Select previous / next Space group", "group"),
-  group(["ctrl-u", "ctrl-d"], "Move up / down eight results", "page"),
   group(["home"], "Select first result", "first"),
   group(["end", "G"], "Select last result", "last"),
   ...Object.entries(statusKeys).map(([key, status]) => group([key], `Filter ${status} agents`, "filter")),

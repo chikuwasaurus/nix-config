@@ -22,7 +22,7 @@ const { CopySession, copyMotion, rowCells, wordMotion } = await import("../copy.
 hooks.deregister();
 const {
   bindings, copyGuide, copyKeys, gotoBindings, gotoKeys, gotoSearchBindings, gotoSearchKeys,
-  guideRows, helpBindings, helpKeys, helpSearchBindings, helpSearchKeys, keyName, listKeys,
+  guideRows, guideScrollRow, helpBindings, helpKeys, helpSearchBindings, helpSearchKeys, keyName, listKeys,
   navigateGuide, navigateKeys, navigatePrefixBindings, prefixBindings, prefixGuide, prefixKey,
   resizeBindings, resizeKeys,
 } = await import("../bindings.js");
@@ -76,11 +76,12 @@ test("Guides list each routed key once and use the right labels for their mode",
   assert.deepEqual(keys(prefix), [...prefixBindings.keys()].sort());
   assert.ok(guideRows(prefix).some((row) => row.key === "Alt+1–9" && row.search.includes("Alt+9")));
   assert.ok(guideRows(prefix).some((row) => row.key === "Shift+Tab"));
-  assert.deepEqual([...listKeys.keys()], ["home", "end"]);
+  assert.deepEqual([...listKeys.keys()], ["ctrl-p", "ctrl-n", "pageup", "pagedown", "ctrl-u", "ctrl-d", "home", "end"]);
+  assert.ok([...listKeys.keys()].every((key) => !prefixBindings.has(key)));
 
   const navigate = navigateGuide(true);
   assert.deepEqual(keys(navigate), [...navigateKeys.keys()].sort());
-  assert.deepEqual(keys(navigateGuide(false)), ["ctrl-'", "ctrl-[", "enter", "escape", "j", "k"]);
+  assert.deepEqual(keys(navigateGuide(false)), ["ctrl-'", "ctrl-[", "ctrl-n", "ctrl-p", "enter", "escape", "j", "k"]);
   assert.deepEqual(keys(prefixGuide([...navigatePrefixBindings.values()])), [...navigatePrefixBindings.keys()].sort());
   assert.ok([...navigatePrefixBindings.keys()].every((key) => !navigateKeys.has(key)));
 
@@ -99,6 +100,16 @@ test("Guides list each routed key once and use the right labels for their mode",
   assert.equal(copyGuide(true).find((row) => row.keys.includes("escape")).label, "Clear selection");
   assert.equal(gotoSearchKeys.has("j"), false);
   assert.equal(helpSearchKeys.has("home"), false);
+});
+
+test("Guide scrolling finds the next clipped row even when rows wrap", () => {
+  const heights = [24, 72, 24, 24, 72, 24];
+  assert.equal(guideScrollRow(heights, 0, 120, "ctrl-n"), 3);
+  assert.equal(guideScrollRow(heights, 24, 120, "ctrl-n"), 4);
+  assert.equal(guideScrollRow(heights, 96, 120, "ctrl-p"), 1);
+  assert.equal(guideScrollRow(heights, 36, 120, "ctrl-p"), 1);
+  assert.equal(guideScrollRow(heights, 0, 120, "ctrl-p"), 0);
+  assert.equal(guideScrollRow(heights, 120, 120, "ctrl-n"), 5);
 });
 
 test("Cell motions preserve whole graphemes and traverse wrapped rows", () => {
