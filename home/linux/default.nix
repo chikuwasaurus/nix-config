@@ -26,6 +26,7 @@
         bubblewrap # Sandbox for Codex
         emacs-pgtk
         glib
+        libnotify
         mpv
         swayimg
         tdf

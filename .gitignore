@@ -91,6 +91,7 @@ tmbootpicker.efi
 **/herdr-app/mods/**/gpui-kit.d.ts
 **/herdr-app/mods/**/jsconfig.json
 !**/herdr-app/mods/tui-keys/
+!**/herdr-app/mods/desktop-notifications/
 !**/herdr-app/themes/
 **/herdr-app/themes/*
 !**/herdr-app/themes/catppuccin*
