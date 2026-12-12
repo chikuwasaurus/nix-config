@@ -61,6 +61,7 @@ export const bindings = [
   action("o", "Go to agent needing attention", "attention"),
   action("G", "New worktree", "worktree"),
   action("alt-g", "Open lazygit", "popup", { program: "lazygit" }),
+  action("alt-d", "Open Git diff in hunk", "popup", { program: "hunk", argv: ["diff"] }),
   action("alt-y", "Open yazi", "popup", { program: "yazi" }),
   action("alt-s", "Open scooter", "popup", { program: "scooter" }),
   command("s", "Settings", "app.settings"),

@@ -287,7 +287,7 @@ export default class TuiKeys extends View {
           }
         });
       case "popup":
-        return this.launch(args.program, target, cx);
+        return this.launch(args, target, cx);
       default:
         return this.dismiss(() => run(command, args));
     }
@@ -379,7 +379,7 @@ export default class TuiKeys extends View {
     }
   }
 
-  launch(program, target, cx) {
+  launch({ program, argv = [] }, target, cx) {
     const context = spaces().find(({ id }) => id === target?.space);
     const name = `tui-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
     this.launchTarget = context?.machine ? `${context.machine}/${name}` : name;
@@ -392,7 +392,7 @@ export default class TuiKeys extends View {
           "run", "--bg", "--json", "--no-parent", "--rm", "--name", name,
           ...(context?.machine ? ["--on", context.machine] : []),
           ...(target?.cwd ? ["--cwd", target.cwd] : []),
-          "--", program,
+          "--", program, ...argv,
         ]);
         const output = JSON.parse(result.stdout || "{}");
         if (result.code !== 0 || !output.address) {

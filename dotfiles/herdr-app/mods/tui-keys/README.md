@@ -42,6 +42,7 @@ corresponds to an App Space.
 | Detach or reload configuration | `q`, TUI `Shift+r` | `q` closes the window and leaves terminals running. The App reloads configuration files automatically. |
 | Create a worktree | `Shift+g` | Opens the standard New Worktree dialog. Open and Remove are available in the App menus. |
 | Open a temporary terminal | `Alt+g/y/s` | Runs lazygit, yazi, or scooter on the current machine in the active pane's working directory. |
+| Review Git changes in hunk | `Alt+d` | Opens `hunk diff` in a popup terminal in the active pane's working directory. |
 | Open scrollback in an editor | `e` | Unavailable through the current App API. |
 
 The App also accepts `Alt+j/k` and `Alt+1–9` after the prefix when those
