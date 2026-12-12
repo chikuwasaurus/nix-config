@@ -55,8 +55,9 @@ pasting.
 
 ## Copy mode and compatibility limits
 
-Copy opens with the key guide hidden. Press `?` to show it and `Esc` to hide
-it while keeping the current selection and staying in Copy.
+Copy opens with the key guide hidden. The upper-right badge shows the current
+selection mode and the `? Help` shortcut. Press `?` to show the guide and
+`Esc` to hide it while keeping the current selection and staying in Copy.
 
 Use `h/j/k/l` or the arrow keys to move, `v` or `Space` to select characters, and
 `V` to select lines. Press `y` or `Enter` to copy the selection and exit.

@@ -580,7 +580,11 @@ export default class TuiKeys extends View {
         rows = this.guide(guideRows(resizeBindings), t);
         break;
       case "copy":
-        title = this.copy?.anchor ? (this.copy.mode === "line" ? "Copy · line selection" : "Copy · character selection") : "Copy";
+        title = "Copy";
+        if (this.copy?.anchor) {
+          title += this.copy.mode === "line" ? " · Line" : " · Character";
+          if (hasPalette) title += " selection";
+        }
         rows = hasPalette ? this.guide(guideRows(copyGuide(Boolean(this.copy?.anchor))), t, columns) : [];
         break;
       case "goto": {
@@ -618,11 +622,11 @@ export default class TuiKeys extends View {
     }
     this.guideRowCount = rows.length;
     const palette = v_flex().id(mod).track_focus(this.handle).min_h(0)
-      // Keep the key handler focused when Copy has no visible palette.
-      .when(!hasPalette, (el) => el.w(1).h(1))
+      .bg(t.popover).border_1().border_color(t.border).rounded(8).shadow_lg().overflow_hidden()
+      .text_color(t.foreground)
+      .when(!hasPalette, (el) => el.px(8).py(3).text_size(11))
       .when(hasPalette, (el) => el.w_full().max_w(maxWidth).gap(10).py(palettePadding)
-        .bg(t.popover).border_1().border_color(t.border).rounded(8).shadow_lg().overflow_hidden()
-        .text_color(t.foreground).text_size(paletteTextSize))
+        .text_size(paletteTextSize))
       .on_mouse_down_out(({ button }, cx) => {
         if (button !== "left" && button !== "right") return;
         cx.stop_propagation();
@@ -647,6 +651,9 @@ export default class TuiKeys extends View {
         this.key(key, cx, event.is_held);
       })
       .when(hasPalette, (el) => el.child(div().mx(palettePadding).flex_none().font_semibold().child(title)))
+      .when(!hasPalette, (el) => el.child(h_flex().items_center().gap(8)
+        .child(div().font_semibold().child(title))
+        .child(div().text_color(t.muted).child("? Help"))))
       .when(this.editing, (el) => el.child(Input.new(this.input)
         .h(34).mx(palettePadding).flex_none().px(6).rounded(4).bg(t.background).text_size(paletteTextSize)))
       // Pad the rows inside the viewport so the scrollbar stays at the panel edge.
@@ -660,7 +667,9 @@ export default class TuiKeys extends View {
       .when(Boolean(hint), (el) => el.child(div().mx(palettePadding).min_h(18).flex_none()
         .truncate().text_color(t.muted).child(hint)));
 
-    return v_flex().id("tui-keys-overlay").w_full().min_h(0).p(overlayPadding).items_center()
+    return v_flex().id("tui-keys-overlay").w_full().min_h(0).p(overlayPadding)
+      .when(hasPalette, (el) => el.items_center())
+      .when(!hasPalette, (el) => el.items_end())
       .on_size_change(({ width }, cx) => {
         if (width === this.overlayWidth) return;
         this.overlayWidth = width;
