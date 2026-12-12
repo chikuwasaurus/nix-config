@@ -171,7 +171,8 @@ export const copyBindings = [
   group(["y", "enter"], "Copy selection and exit", "copy"),
   group(["escape"], "Clear selection or exit Copy", "escape"),
   group(["q"], "Exit Copy", "exit"),
-  group(["/", "?"], "Exit Copy and open Find", "search"),
+  group(["/"], "Exit Copy and open Find", "search"),
+  group(["?"], "Show key guide", "guide"),
   group([prefixKey], "Open Prefix", "prefix"),
   group(["w", "b", "e"], "Next word / previous word / end of word", "motion"),
   group(["W", "B", "E"], "Same motions by whitespace-delimited word", "motion", "Shift+w/b/e"),
@@ -186,16 +187,13 @@ export const copyBindings = [
 ];
 export const copyKeys = keyMap(copyBindings);
 export function copyGuide(selecting) {
-  if (selecting) {
-    return copyBindings.map((binding) =>
-      binding.action === "escape" ? { ...binding, label: "Clear selection" } : binding);
-  }
   return copyBindings.flatMap((binding) => {
-    if (binding.action === "copy") {
-      const keys = [...copyKeys.get("escape").keys, ...copyKeys.get("q").keys, ...binding.keys];
+    if (binding.action === "escape") return [{ ...binding, label: "Close key guide" }];
+    if (!selecting && binding.action === "copy") {
+      const keys = [...copyKeys.get("q").keys, ...binding.keys];
       return [group(keys, "Exit Copy", "exit")];
     }
-    return binding.action === "escape" || binding.action === "exit" ? [] : [binding];
+    return !selecting && binding.action === "exit" ? [] : [binding];
   });
 }
 

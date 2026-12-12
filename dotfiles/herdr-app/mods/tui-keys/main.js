@@ -159,6 +159,7 @@ export default class TuiKeys extends View {
   show(mode, cx) {
     this.mode = mode;
     this.editing = false;
+    this.copyGuideOpen = false;
     if (this.scroll) this.scroll.scroll_to_item(0);
     cx.notify();
   }
@@ -185,6 +186,7 @@ export default class TuiKeys extends View {
       return this.scrollGuide(key, cx);
     }
     if (this.mode === "copy") {
+      if (held && key === "escape") return;
       this.copyQueue.push(key);
       if (!this.copyBusy) this.processCopy(cx);
       return;
@@ -358,8 +360,15 @@ export default class TuiKeys extends View {
         this.key(key, cx);
         continue;
       }
-      if (copyKeys.get(key)?.action === "prefix") {
+      const action = copyKeys.get(key)?.action;
+      if (action === "prefix") {
         this.show("prefix", cx);
+        continue;
+      }
+      if (action === "guide" || (action === "escape" && this.copyGuideOpen)) {
+        if (!this.copyGuideOpen) this.scroll.scroll_to_item(0);
+        this.copyGuideOpen = action === "guide";
+        cx.notify();
         continue;
       }
       const result = await this.copy.apply(key, () => this.sync());
@@ -540,6 +549,7 @@ export default class TuiKeys extends View {
     const t = theme();
     if (props()?.program) return popupHeader(props(), t);
     const isPrefix = this.mode === "prefix";
+    const hasPalette = this.mode !== "copy" || this.copyGuideOpen;
     const isKeyList = isPrefix || this.mode === "help";
     const zoom = settings().zoom ?? 1;
     const overlayWidth = this.overlayWidth ??
@@ -571,7 +581,7 @@ export default class TuiKeys extends View {
         break;
       case "copy":
         title = this.copy?.anchor ? (this.copy.mode === "line" ? "Copy · line selection" : "Copy · character selection") : "Copy";
-        rows = this.guide(guideRows(copyGuide(Boolean(this.copy?.anchor))), t, columns);
+        rows = hasPalette ? this.guide(guideRows(copyGuide(Boolean(this.copy?.anchor))), t, columns) : [];
         break;
       case "goto": {
         title = "Go to pane or agent";
@@ -602,14 +612,17 @@ export default class TuiKeys extends View {
         title = "Ctrl+' · Prefix";
         rows = this.guide(guideRows(prefixGuideBindings), t, columns);
     }
-    if (!isKeyList && !this.editing && guideScrollBindings[this.mode]) {
+    if (hasPalette && !isKeyList && !this.editing && guideScrollBindings[this.mode]) {
       const scrollBindings = new Set(guideScrollBindings[this.mode].values());
       rows.push(...this.guide(guideRows([...scrollBindings]), t, columns));
     }
     this.guideRowCount = rows.length;
-    const palette = v_flex().id(mod).track_focus(this.handle).w_full().max_w(maxWidth).min_h(0).gap(10).py(palettePadding)
-      .bg(t.popover).border_1().border_color(t.border).rounded(8).shadow_lg().overflow_hidden()
-      .text_color(t.foreground).text_size(paletteTextSize)
+    const palette = v_flex().id(mod).track_focus(this.handle).min_h(0)
+      // Keep the key handler focused when Copy has no visible palette.
+      .when(!hasPalette, (el) => el.w(1).h(1))
+      .when(hasPalette, (el) => el.w_full().max_w(maxWidth).gap(10).py(palettePadding)
+        .bg(t.popover).border_1().border_color(t.border).rounded(8).shadow_lg().overflow_hidden()
+        .text_color(t.foreground).text_size(paletteTextSize))
       .on_mouse_down_out(({ button }, cx) => {
         if (button !== "left" && button !== "right") return;
         cx.stop_propagation();
@@ -633,7 +646,7 @@ export default class TuiKeys extends View {
         cx.stop_propagation();
         this.key(key, cx, event.is_held);
       })
-      .child(div().mx(palettePadding).flex_none().font_semibold().child(title))
+      .when(hasPalette, (el) => el.child(div().mx(palettePadding).flex_none().font_semibold().child(title)))
       .when(this.editing, (el) => el.child(Input.new(this.input)
         .h(34).mx(palettePadding).flex_none().px(6).rounded(4).bg(t.background).text_size(paletteTextSize)))
       // Pad the rows inside the viewport so the scrollbar stays at the panel edge.

@@ -97,7 +97,10 @@ test("Guides list each routed key once and use the right labels for their mode",
     assert.deepEqual(keys(guide), [...routed.keys()].sort());
   }
   assert.equal(copyGuide(false).find((row) => row.keys.includes("y")).label, "Exit Copy");
-  assert.equal(copyGuide(true).find((row) => row.keys.includes("escape")).label, "Clear selection");
+  assert.equal(copyGuide(true).find((row) => row.keys.includes("escape")).label, "Close key guide");
+  assert.equal(copyGuide(false).find((row) => row.keys.includes("escape")).label, "Close key guide");
+  assert.equal(copyKeys.get("?").action, "guide");
+  assert.equal(copyKeys.get("/").action, "search");
   assert.equal(gotoSearchKeys.has("j"), false);
   assert.equal(helpSearchKeys.has("home"), false);
 });

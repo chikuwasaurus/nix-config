@@ -12,7 +12,7 @@ In Which-key, Help, Navigate, and Resize, use `PageUp` / `PageDown` to scroll
 by about a page, `Ctrl+U` / `Ctrl+D` by about half a page, and `Home` / `End`
 to jump to either end. In Which-key, Help, and Resize, `Ctrl+P` / `Ctrl+N`
 scrolls by about a row.
-In Copy, `Ctrl+P` / `Ctrl+N` scrolls the key guide. In Goto,
+In Copy's key guide, `Ctrl+P` / `Ctrl+N` scrolls the list. In Goto,
 `PageUp` / `PageDown` and `Ctrl+U` / `Ctrl+D` scroll the list by about a page
 and half a page respectively. `Ctrl+P` / `Ctrl+N` moves the selection.
 Help groups searchable bindings by mode. Navigate lists additional commands
@@ -35,7 +35,7 @@ corresponds to an App Space.
 | Navigate Spaces and panes | `w` | `Ctrl+P` / `Ctrl+N` or `k/j` previews the previous or next Space, `Enter` confirms it, and `1–9` selects it directly. `h/l` and the left/right arrows move pane focus immediately. `Tab` / `Shift+Tab` cycles panes and exits. `Esc`, `Ctrl+[`, or `Ctrl+'` discards the preview. |
 | Resize panes | `r` | Hold or repeat `h/j/k/l` or the arrow keys. Exit with `r`, `Enter`, or `Esc`. The App moves the divider by 40 px per step. The TUI uses 5% of the split ratio. |
 | Copy from scrollback | `[` | Supports cell, word, paragraph, line-end, and page motions, plus character and line selection. |
-| Find terminal text | `/` or `?` in Copy | Opens the standard Find bar. `Enter` and `Shift+Enter` move between matches. |
+| Find terminal text | `/` in Copy | Opens the standard Find bar. `Enter` and `Shift+Enter` move between matches. |
 | Go to a pane or agent | `g` | Lists panes by Space and filters by search text or agent status. The standard App picker remains available through its direct shortcut and lists tabs. |
 | Navigate agents | Direct `Alt+Up/Down`, or prefix then `o` | The direct bindings use standard agent navigation. `o` jumps to the latest agent marked `blocked` or `done`. |
 | Show Help, open Settings, or toggle the sidebar | `?`, `s`, `b` | Help uses the mod's keybinding definitions. Settings and the sidebar use standard App commands. |
@@ -55,9 +55,13 @@ pasting.
 
 ## Copy mode and compatibility limits
 
+Copy opens with the key guide hidden. Press `?` to show it and `Esc` to hide
+it while keeping the current selection and staying in Copy.
+
 Use `h/j/k/l` or the arrow keys to move, `v` or `Space` to select characters, and
 `V` to select lines. Press `y` or `Enter` to copy the selection and exit.
-`Esc` clears an active selection and exits when there is no selection.
+With the guide hidden, `Esc` clears an active selection and exits when there is
+no selection.
 `q` exits directly.
 
 Copy uses Ghostty cell data from `terminalRows()` and the App's native
