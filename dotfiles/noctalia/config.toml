@@ -163,12 +163,28 @@ enabled = false
 auto_sync = true
 privilege_command = "pkexec"
 
+[shell.launcher.dmenu.entry.airpods]
+label = "AirPods Pro"
+prefix = "airpods"
+glyph = "headphones"
+global = true
+command = "echo 'Toggle AirPods Pro'"
+exec = """
+mac="20:52:1D:05:61:70"
+
+if bluetoothctl info "$mac" | grep -q "Connected: yes"; then
+    bluetoothctl disconnect "$mac"
+else
+    bluetoothctl connect "$mac"
+fi
+"""
+
 [shell.launcher.dmenu.entry.caffeine]
 label = "Caffeine"
 prefix = "caffeine"
 glyph = "coffee"
 global = true
-command = "printf 'Toggle Caffeine\\n'"
+command = "echo 'Toggle Caffeine'"
 exec = "noctalia msg caffeine-toggle"
 
 [shell.launcher.providers.panels]
