@@ -61,6 +61,10 @@ tmbootpicker.efi
 # direnv
 /.direnv/
 
+# agents
+**/agents/*
+!**/agents/skills/
+
 # fcitx5
 **/fcitx5/conf/notifications.conf
 **/fcitx5/conf/cached_layouts

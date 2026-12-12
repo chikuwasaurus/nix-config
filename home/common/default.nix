@@ -33,6 +33,7 @@
     packages = import ./packages.nix { inherit inputs pkgs; };
 
     file = {
+      ".agents/skills".source = mkDotfileLink "agents/skills";
       ".codex/AGENTS.md".source = mkDotfileLink "codex/AGENTS.md";
       ".codex/review.config.toml".source = mkDotfileLink "codex/review.config.toml";
       # Link only the configuration file to keep SSH credentials
