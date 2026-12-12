@@ -557,7 +557,6 @@ export default class TuiKeys extends View {
     const availableWidth = overlayWidth / zoom - 2 * overlayPadding;
     const columns = (isKeyList || this.mode === "copy") && availableWidth >= twoColumnWidth ? 2 : 1;
     const maxWidth = columns === 2 ? twoColumnMaxWidth : singleColumnMaxWidth;
-    const listHeight = this.mode === "copy" ? 192 : 308;
     let rows;
     let title;
     let hint;
@@ -658,7 +657,7 @@ export default class TuiKeys extends View {
         .h(34).mx(palettePadding).flex_none().px(6).rounded(4).bg(t.background).text_size(paletteTextSize)))
       // Pad the rows inside the viewport so the scrollbar stays at the panel edge.
       .when(rows.length > 0, (el) => el.child(v_flex().min_h(0)
-        .when(!isKeyList, (el) => el.max_h(listHeight))
+        .when(!isKeyList && this.mode !== "copy", (el) => el.max_h(308))
         .child(v_flex().id("tui-key-rows").h_auto().min_h(0).px(palettePadding)
           .overflow_y_scrollbar().mode("always").track_scroll(this.scroll)
           .children(rows.map((row, index) => v_flex().id(`guide-row-${index}`).flex_none().min_w(0)
