@@ -43,6 +43,7 @@ trusted = ["~/Projects/notes"]
 "{" = "goto_previous_paragraph"
 C-g = "@<space>g"
 C-t = "@<space>t"
+C-c = "toggle_comments"
 
 [keys.normal.space.t]
 label = "Tools"
@@ -75,6 +76,7 @@ x = "close_view"
 [keys.select]
 "}" = "goto_next_paragraph"
 "{" = "goto_previous_paragraph"
+C-c = "toggle_comments"
 
 [keys.picker]
 "A-[" = "preview_scroll_up"
