@@ -206,6 +206,13 @@
           "application/epub+zip" = "com.github.johnfactotum.Foliate.desktop";
         };
     };
+
+    terminal-exec = {
+      enable = true;
+      settings.default = [
+        "com.mitchellh.ghostty.desktop"
+      ];
+    };
   };
 
   systemd.user.sessionVariables = {
