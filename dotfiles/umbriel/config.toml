@@ -30,6 +30,7 @@ autostart = [
   # xrdb uses the DISPLAY set by Umbriel to load Xft.dpi into its XWayland server.
   # Home Manager generates ~/.Xresources from xresources.properties in home/linux/desktop.nix.
   "xrdb -merge ~/.Xresources",
+  "flatpak run com.ktechpit.omnidict --background",
   "herdr-app",
   "chatgpt",
   "google-chrome",
@@ -209,6 +210,8 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 # [global_shortcuts."org.example.App"]
 # "push-to-talk" = "Mod+Shift+M"
 # "toggle-overlay" = ""
+[global_shortcuts."com.ktechpit.omnidict"]
+"quick-lookup" = "Mod+Ctrl+D"
 
 # ==============================================================================
 # Keybinds
@@ -228,7 +231,6 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 "Mod+Ctrl+V" = { action = "spawn gtk-launch Mitos ~/Projects", repeat = false }
 "Mod+Ctrl+F" = { action = "spawn gtk-launch yazi ~/Projects", repeat = false }
 "Mod+Ctrl+M" = { action = "spawn gtk-launch btop", repeat = false }
-"Mod+Ctrl+D" = { action = "spawn gtk-launch journal", repeat = false }
 "Mod+Ctrl+S" = { action = "spawn noctalia msg settings-toggle" }
 "Mod+Ctrl+C" = { action = "spawn noctalia msg panel-toggle clipboard" }
 "Mod+Ctrl+P" = { action = "spawn noctalia msg panel-toggle control-center" }
@@ -422,6 +424,11 @@ match.title = "^notificationtoasts_.+_desktop"
 default_position = { x = 0, y = 0, anchor = "bottom_right" }
 default_focused = false
 default_pinned = true
+
+[[window_rule]]
+match.title = "^Quick lookup - Omnidict$"
+default_floating = true
+default_floating_size_px = { width = 1020, height = 900 }
 
 # Keep game menus inside their window; a focus or workspace keybind releases the pointer.
 # [[window_rule]]
