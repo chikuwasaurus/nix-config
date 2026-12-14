@@ -86,11 +86,11 @@ keybind = cmd+shift+backquote=toggle_quick_terminal
 # Paste from the regular clipboard instead of PRIMARY selection.
 keybind = shift+insert=paste_from_clipboard
 
-# Make Ctrl+Shift+W behave like Cmd+W on macOS.
-keybind = ctrl+shift+w=close_surface
+# Make Ctrl+Shift+x behave like Cmd+W on macOS.
+keybind = ctrl+shift+x=close_surface
 
-# Make Ctrl+Alt+W behave like Cmd+Alt+W on macOS.
-keybind = ctrl+alt+w=close_tab:this
+# Make Ctrl+Shift+w behave like Cmd+Alt+W on macOS.
+keybind = ctrl+shift+w=close_tab:this
 
 
 # Align keybindings with Herdr across macOS and Linux.
