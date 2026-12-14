@@ -31,7 +31,7 @@ autostart = [
   # Home Manager generates ~/.Xresources from xresources.properties in home/linux/desktop.nix.
   "xrdb -merge ~/.Xresources",
   "flatpak run com.ktechpit.omnidict --background",
-  "herdr-app",
+  "ghostty",
   "chatgpt",
   "google-chrome",
 ]
