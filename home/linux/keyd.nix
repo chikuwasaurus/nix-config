@@ -1,6 +1,7 @@
 { lib, pkgs, ... }:
 
 let
+  # keyd normalizes app IDs to lowercase, replacing non-alphanumeric characters with hyphens.
   apps = [
     "firefox"
     "chatgpt"
@@ -10,6 +11,7 @@ let
     "md-obsidian-obsidian"
     "net-ankiweb-anki"
     "google-chrome"
+    "com-ktechpit-omnidict"
   ];
 
   movements = {
