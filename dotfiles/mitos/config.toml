@@ -45,6 +45,9 @@ C-g = "@<space>g"
 C-t = "@<space>t"
 C-c = "toggle_comments"
 
+[keys.normal.space]
+i = "snippet_picker"
+
 [keys.normal.space.t]
 label = "Tools"
 g = { label = "Lazygit", command = [
@@ -77,6 +80,9 @@ x = "close_view"
 "}" = "goto_next_paragraph"
 "{" = "goto_previous_paragraph"
 C-c = "toggle_comments"
+
+[keys.select.space]
+i = "snippet_picker"
 
 [keys.picker]
 "A-[" = "preview_scroll_up"
