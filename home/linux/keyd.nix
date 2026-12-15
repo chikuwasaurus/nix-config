@@ -56,7 +56,7 @@ let
 
   # Define application-specific bindings.
   appBindings = {
-    google-chrome = [
+    "*chrome*" = [
       "control.[ = A-left"
       "control.] = A-right"
     ];
