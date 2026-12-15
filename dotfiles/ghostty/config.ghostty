@@ -92,6 +92,8 @@ keybind = ctrl+shift+x=close_surface
 # Make Ctrl+Shift+w behave like Cmd+Alt+W on macOS.
 keybind = ctrl+shift+w=close_tab:this
 
+keybind = ctrl+shift+arrow_right=move_tab:1
+keybind = ctrl+shift+arrow_left=move_tab:-1
 
 # Align keybindings with Herdr across macOS and Linux.
 
@@ -103,15 +105,16 @@ keybind = leader/
 
 # Tabs
 keybind = leader/c=new_tab
-# keybind = leader/w=close_tab:this
+keybind = leader/w=close_tab:this
 keybind = leader/n=next_tab
 keybind = leader/p=previous_tab
+keybind = leader/ctrl+n=move_tab:1
+keybind = leader/ctrl+p=move_tab:-1
 
 # Splits
 keybind = leader/v=new_split:right
 keybind = leader/-=new_split:down
 keybind = leader/x=close_surface
-keybind = leader/w=close_surface
 keybind = leader/z=toggle_split_zoom
 keybind = leader/h=goto_split:left
 keybind = leader/j=goto_split:down
