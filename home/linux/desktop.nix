@@ -25,6 +25,7 @@
       (callPackage ../../packages/window-terminate {
         umbriel = inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default;
       })
+      (callPackage ../../packages/apple-podcasts { })
     ];
 
     pointerCursor = {
