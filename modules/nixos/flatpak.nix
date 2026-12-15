@@ -48,6 +48,8 @@ in
         "org.gnome.Showtime"
         "org.gnome.Decibels"
         "org.gnome.Calculator"
+        "org.gnome.Snapshot"
+        "be.alexandervanhee.gradia"
       ]
       ++ fromRemote "flatpark" [
         "dev.tabularis.Tabularis"
