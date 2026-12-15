@@ -12,6 +12,7 @@
     ./dictation.nix
     ./fcitx5.nix
     ./keyd.nix
+    ./rclone.nix
     ./screen-ocr.nix
   ];
 
