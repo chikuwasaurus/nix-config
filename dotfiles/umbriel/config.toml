@@ -420,6 +420,7 @@ match.title = "^(Picture-in-Picture|Picture in picture)$"
 default_floating = true
 default_maximize = false
 default_position = { x = 20, y = 20, anchor = "bottom_right" }
+default_focused = false
 
 [[window_rule]]
 match.title = "^notificationtoasts_.+_desktop"
