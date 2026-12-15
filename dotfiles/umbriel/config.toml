@@ -224,13 +224,14 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 "Mod+Return" = { action = "spawn ghostty", repeat = false }
 "Mod+Space" = "spawn noctalia msg panel-toggle launcher"
 "Mod+W" = { action = "window-close", repeat = false }
-"Mod+Q" = { action = "spawn window-terminate", repeat = false }
+"Mod+Q" = { action = "window-close", repeat = false }
+# "Mod+Q" = { action = "spawn window-terminate", repeat = false }
 "Mod+Shift+Q" = { action = "window-kill", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
-"Mod+Ctrl+V" = { action = "spawn gtk-launch Mitos ~/Projects", repeat = false }
-"Mod+Ctrl+F" = { action = "spawn gtk-launch yazi ~/Projects", repeat = false }
-"Mod+Ctrl+M" = { action = "spawn gtk-launch btop", repeat = false }
+"Mod+M" = { action = "spawn gtk-launch Mitos ~/Projects", repeat = false }
+"Mod+Y" = { action = "spawn gtk-launch yazi ~/Projects", repeat = false }
+"Mod+B" = { action = "spawn gtk-launch btop", repeat = false }
 "Mod+Ctrl+S" = { action = "spawn noctalia msg settings-toggle" }
 "Mod+Ctrl+C" = { action = "spawn noctalia msg panel-toggle clipboard" }
 "Mod+Ctrl+P" = { action = "spawn noctalia msg panel-toggle control-center" }
@@ -281,9 +282,9 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 # Window state and layout
 "Mod+T" = { action = "window-toggle-floating", repeat = false }
 "Mod+Shift+T" = { action = "window-focus-switch-floating", repeat = false }
-"Mod+P" = { action = "window-toggle-pinned", repeat = false }
-"Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
-"Mod+F" = { action = "window-toggle-maximize", repeat = false }
+# "Mod+P" = { action = "window-toggle-pinned", repeat = false }
+# "Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
+"Mod+Ctrl+F" = { action = "window-toggle-maximize", repeat = false }
 "Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
 "Mod+Ctrl+Period" = "window-cycle-primary-extent"
 "Mod+Ctrl+Comma" = "window-cycle-primary-extent-back"
@@ -431,11 +432,6 @@ match.title = "^Quick lookup - Omnidict$"
 default_floating = true
 default_floating_size_px = { width = 1020, height = 900 }
 
-[[window_rule]]
-match.app_id = "^chrome-podcasts.apple.com__-Default$"
-default_scratchpad = "podcast"
-default_floating_size = { width = 0.667, height = 1 }
-
 # Keep game menus inside their window; a focus or workspace keybind releases the pointer.
 # [[window_rule]]
 # match.app_id = "^steam_app_.*$"
@@ -506,7 +502,7 @@ layout.mode = "scrolling"
 name = "podcast"
 spawn_when_empty = "apple-podcasts"
 hide_when_empty = true
-proportional_size = true
+layout.mode = "scrolling"
 
 # [[scratchpad]]
 # name = "music"
