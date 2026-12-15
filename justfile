@@ -22,7 +22,7 @@ nixos:
 nixos-update:
     nix flake update
     sudo nixos-rebuild switch --flake .#beelink
-    flatpak update
+    flatpak update -y
 
 # Build and apply macOS system and Home Manager changes
 darwin:
@@ -32,7 +32,7 @@ darwin:
 darwin-update:
     nix flake update
     sudo darwin-rebuild switch --flake .
-    brew upgrade
+    brew upgrade -y
 
 # Update all flake inputs
 update:
