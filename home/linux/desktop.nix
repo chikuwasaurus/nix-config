@@ -89,6 +89,9 @@
       # Include both the MIME types declared by Flatpak apps and their canonical names.
       defaultApplications =
         lib.genAttrs [
+          "text/markdown"
+        ] (_: "Mitos.desktop")
+        // lib.genAttrs [
           "text/html"
           "application/xhtml+xml"
           "x-scheme-handler/http"
