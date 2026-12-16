@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "airpods-helper": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1791396061,
+        "narHash": "sha256-PbJpAJasb4kLO98yhLn/VeNKF4vt0Q4qE89gVQlif40=",
+        "owner": "superninjv",
+        "repo": "airpods-helper",
+        "rev": "ace961aefc577c3512db5cff786e4ba25fbc4a6a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "superninjv",
+        "repo": "airpods-helper",
+        "type": "github"
+      }
+    },
     "brew-src": {
       "flake": false,
       "locked": {
@@ -895,6 +911,7 @@
     },
     "root": {
       "inputs": {
+        "airpods-helper": "airpods-helper",
         "devenv": "devenv",
         "disko": "disko",
         "ghostty": "ghostty_2",

@@ -1,0 +1,27 @@
+diff --git a/daemon/src/main.rs b/daemon/src/main.rs
+index 21185c9..e659eb5 100644
+--- a/daemon/src/main.rs
++++ b/daemon/src/main.rs
+@@ -68,6 +68,22 @@ struct Daemon {
+ // a worker per CPU core.)
+ #[tokio::main(flavor = "current_thread")]
+ async fn main() -> anyhow::Result<()> {
++    // Prevent ambient capabilities from leaking to child processes.
++    // SAFETY: All arguments are valid for PR_CAP_AMBIENT_CLEAR_ALL.
++    if unsafe {
++        libc::prctl(
++            libc::PR_CAP_AMBIENT,
++            libc::PR_CAP_AMBIENT_CLEAR_ALL,
++            0 as libc::c_ulong,
++            0 as libc::c_ulong,
++            0 as libc::c_ulong,
++        )
++    } != 0
++    {
++        return Err(anyhow::Error::new(std::io::Error::last_os_error())
++            .context("failed to clear ambient capabilities"));
++    }
++
+     // RUST_LOG uses `target=level` directives (e.g. `airpods_daemon=debug`).
+     // Parsed with `Targets` rather than EnvFilter to avoid pulling in regex.
+     let filter: tracing_subscriber::filter::Targets = std::env::var("RUST_LOG")

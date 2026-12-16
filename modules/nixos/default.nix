@@ -12,12 +12,12 @@
     ../common/codex.nix
     ../common/home-manager.nix
     ../common/nix.nix
+    ./airpods-helper.nix
     ./desktop.nix
     ./fcitx5.nix
     ./flatpak.nix
     ./fonts.nix
     ./keyd.nix
-    ./librepods.nix
     ./nix.nix
     ./networking.nix
     ./yubikey.nix

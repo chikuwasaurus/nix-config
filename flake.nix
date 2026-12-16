@@ -84,6 +84,10 @@
         uv2nix.follows = "uv2nix";
       };
     };
+    airpods-helper = {
+      url = "github:superninjv/airpods-helper";
+      flake = false;
+    };
   };
 
   outputs =
