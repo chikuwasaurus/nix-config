@@ -45,6 +45,7 @@
       "flashspace"
       "ghostty"
       "google-chrome"
+      "google-drive"
       "herdr-app"
       "karabiner-elements"
       "logi-options+"
