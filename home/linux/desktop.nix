@@ -37,6 +37,17 @@
 
     file."${config.xdg.userDirs.pictures}/Wallpapers/noctalia-wallpaper.png".source =
       mkDotfileLink "noctalia/noctalia-wallpaper.png";
+
+    # Work around hardcoded tool lookup paths in the Noctalia File Search plugin.
+    file = {
+      ".local/bin/rg".source = "${pkgs.ripgrep}/bin/rg";
+      ".local/bin/ncdu".source = "${pkgs.ncdu}/bin/ncdu";
+      ".local/bin/jq".source = "${pkgs.jq}/bin/jq";
+      ".local/bin/nice".source = "${pkgs.coreutils}/bin/nice";
+      ".local/bin/timeout".source = "${pkgs.coreutils}/bin/timeout";
+      ".local/bin/find".source = "${pkgs.findutils}/bin/find";
+      ".local/bin/pkill".source = "${pkgs.procps}/bin/pkill";
+    };
   };
 
   xdg = {

@@ -55,6 +55,7 @@ with pkgs;
   mdcat
   inputs.mitos.packages.${pkgs.stdenv.hostPlatform.system}.default
   mo-viewer
+  ncdu
   nixd # Nix LSP
   nixfmt # Nix formatter
   nodejs_24

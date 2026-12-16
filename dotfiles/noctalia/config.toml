@@ -126,6 +126,11 @@ background_color = "surface_container"
 [nightlight]
 enabled = true
 
+[plugin_settings."nightwatch75/file-search"]
+content_editor = "ms"
+follow_symlinks = true
+show_hidden = true
+
 [plugin_settings."noctalia/screen_recorder"]
 audio_codec = "aac"
 copy_to_clipboard = true
@@ -145,6 +150,7 @@ enabled = [
   "noctalia/wallhaven",
   "noctalia/umbriel-companion",
   # "local/haas-dictation",
+  "nightwatch75/file-search"
 ]
 
 [shell]
@@ -186,6 +192,9 @@ glyph = "coffee"
 global = true
 command = "echo 'Toggle Caffeine'"
 exec = "noctalia msg caffeine-toggle"
+
+[shell.launcher.providers."nightwatch75/file-search:launcher"]
+global = true
 
 [shell.launcher.providers.panels]
 global = true
