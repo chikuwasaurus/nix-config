@@ -863,6 +863,22 @@
         "type": "github"
       }
     },
+    "podsd": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796911027,
+        "narHash": "sha256-H7cKGyQGpYmlEh6sgO+++/Ky7vU46qZYdbna5VK627U=",
+        "owner": "madeitdisfar",
+        "repo": "podsd",
+        "rev": "441da3e4b90be680bbf17f9b096b03bbdd0c16bb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "madeitdisfar",
+        "repo": "podsd",
+        "type": "github"
+      }
+    },
     "pyproject-build-systems": {
       "inputs": {
         "nixpkgs": [
@@ -929,6 +945,7 @@
         "nixpkgs": "nixpkgs_7",
         "noctalia": "noctalia",
         "noctalia-greeter": "noctalia-greeter",
+        "podsd": "podsd",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
         "speech-cpp": "speech-cpp",

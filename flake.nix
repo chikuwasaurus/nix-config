@@ -88,6 +88,10 @@
       url = "github:superninjv/airpods-helper";
       flake = false;
     };
+    podsd = {
+      url = "github:madeitdisfar/podsd";
+      flake = false;
+    };
   };
 
   outputs =

@@ -45,6 +45,7 @@
       "luciole".source = mkDotfileLink "luciole";
       "noctalia".source = mkDotfileLink "noctalia";
       "nwg-look".source = mkDotfileLink "nwg-look";
+      "podsd/config.json".source = mkDotfileLink "podsd/config.json";
       "qt6ct".source = mkDotfileLink "qt6ct";
       "umbriel".source = mkDotfileLink "umbriel";
       # https://wiki.hypr.land/Nix/Hyprland-on-Home-Manager/#nixos-uwsm

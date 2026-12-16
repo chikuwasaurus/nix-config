@@ -12,7 +12,7 @@
     ../common/codex.nix
     ../common/home-manager.nix
     ../common/nix.nix
-    ./airpods-helper.nix
+    # ./airpods-helper.nix
     ./desktop.nix
     ./fcitx5.nix
     ./flatpak.nix
@@ -20,6 +20,7 @@
     ./keyd.nix
     ./nix.nix
     ./networking.nix
+    ./podsd.nix
     ./yubikey.nix
   ];
 
