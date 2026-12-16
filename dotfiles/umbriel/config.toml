@@ -30,7 +30,6 @@ autostart = [
   # xrdb uses the DISPLAY set by Umbriel to load Xft.dpi into its XWayland server.
   # Home Manager generates ~/.Xresources from xresources.properties in home/linux/desktop.nix.
   "xrdb -merge ~/.Xresources",
-  "flatpak run com.ktechpit.omnidict --background",
   "ghostty",
   "chatgpt",
   "google-chrome",
