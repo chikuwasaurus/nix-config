@@ -4,7 +4,6 @@
   lib,
   mkDotfileLink,
   pkgs,
-  osConfig,
   ...
 }:
 
@@ -220,14 +219,6 @@
   systemd.user.sessionVariables = {
     # Set the Qt platform theme for systemd user services such as XDG portals.
     QT_QPA_PLATFORMTHEME = "qt6ct";
-
-    # Include profile plugins while preserving system-wide plugin paths.
-    QT_PLUGIN_PATH = lib.concatStringsSep ":" (
-      lib.filter (path: path != "") [
-        (osConfig.environment.variables.QT_PLUGIN_PATH or "")
-        "${config.home.profileDirectory}/${pkgs.qt6.qtbase.qtPluginPrefix}"
-      ]
-    );
   };
 
   # Generate ~/.Xresources with X11 DPI settings.

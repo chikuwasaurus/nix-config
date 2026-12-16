@@ -92,4 +92,9 @@ in
     "luciole"
     "gtk"
   ];
+
+  # Expose Qt plugins from Nix profiles to the login environment.
+  environment.profileRelativeSessionVariables.QT_PLUGIN_PATH = [
+    "/${pkgs.qt6.qtbase.qtPluginPrefix}"
+  ];
 }
