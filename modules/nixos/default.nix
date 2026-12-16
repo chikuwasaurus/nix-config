@@ -17,6 +17,7 @@
     ./flatpak.nix
     ./fonts.nix
     ./keyd.nix
+    ./librepods.nix
     ./nix.nix
     ./networking.nix
     ./yubikey.nix
