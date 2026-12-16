@@ -2,6 +2,7 @@
   inputs,
   username,
   pkgs,
+  config,
   ...
 }:
 
@@ -97,4 +98,18 @@ in
   environment.profileRelativeSessionVariables.QT_PLUGIN_PATH = [
     "/${pkgs.qt6.qtbase.qtPluginPrefix}"
   ];
+
+  # Forward Bluetooth media controls to MPRIS players.
+  systemd.user.services.mpris-proxy = {
+    description = "Bluetooth MPRIS Proxy";
+
+    wantedBy = [ "default.target" ];
+
+    unitConfig.ConditionUser = username;
+
+    serviceConfig = {
+      ExecStart = "${config.hardware.bluetooth.package}/bin/mpris-proxy";
+      Restart = "on-failure";
+    };
+  };
 }
