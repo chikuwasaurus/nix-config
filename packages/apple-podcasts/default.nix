@@ -12,7 +12,7 @@ let
   launcher = writeShellScriptBin pname ''
     exec ${lib.getExe google-chrome} \
       --user-data-dir="''${XDG_CONFIG_HOME:-$HOME/.config}/${pname}" \
-      --app=https://podcasts.apple.com/jp/new?l=en "$@"
+      --app=https://podcasts.apple.com/jp/home?l=en "$@"
   '';
 
   desktopItem = makeDesktopItem {
