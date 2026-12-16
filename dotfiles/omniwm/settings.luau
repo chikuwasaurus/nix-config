@@ -1375,14 +1375,6 @@ local settings: OmniWMSettings = {
             },
             name = "2",
         },
-        {
-            id = "BEB842B5-E894-4791-9FD1-397C3CDD3538",
-            layoutType = "niri",
-            monitorAssignment = {
-                type = "main",
-            },
-            name = "3",
-        },
     },
 }
 return settings
