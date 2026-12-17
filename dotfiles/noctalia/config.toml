@@ -193,8 +193,8 @@ global = true
 command = "echo 'Toggle Caffeine'"
 exec = "noctalia msg caffeine-toggle"
 
-[shell.launcher.providers."nightwatch75/file-search:launcher"]
-global = true
+# [shell.launcher.providers."nightwatch75/file-search:launcher"]
+# global = true
 
 [shell.launcher.providers.panels]
 global = true
