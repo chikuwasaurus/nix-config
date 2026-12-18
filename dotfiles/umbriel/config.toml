@@ -230,6 +230,7 @@ hide_when_typing = true  # Hide after a non-modifier key press.
 "Mod+M" = { action = "spawn gtk-launch Mitos ~/Projects", repeat = false }
 "Mod+Y" = { action = "spawn gtk-launch yazi ~/Projects", repeat = false }
 "Mod+B" = { action = "spawn gtk-launch btop", repeat = false }
+"Mod+F" = { action = "spawn luciole", repeat = false }
 "Mod+Ctrl+S" = { action = "spawn noctalia msg settings-toggle" }
 "Mod+Ctrl+C" = { action = "spawn noctalia msg panel-toggle clipboard" }
 "Mod+Ctrl+P" = { action = "spawn noctalia msg panel-toggle control-center" }
