@@ -1,3 +1,4 @@
 {
-  "autoConnect": true
+  "autoConnect": true,
+  "connectOnPlay": true
 }

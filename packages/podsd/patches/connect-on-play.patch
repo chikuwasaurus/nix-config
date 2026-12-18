@@ -1,0 +1,303 @@
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -36,6 +36,9 @@
+     /// opens: while they're free, or with Apple's Device ID also next to
+     /// another device that has them. Off: a client offers Connect instead.
+     pub auto_connect: bool,
++    /// Connect a worn pair on local playback and carry playback across setup.
++    /// Requires BLE monitoring and Apple's Device ID for shared connections.
++    pub connect_on_play: bool,
+     /// CaseOpen counts only adverts at least this strong (dBm): a case nearby,
+     /// not one across the room.
+     pub case_open_rssi: i16,
+@@ -58,6 +61,7 @@
+             restart_wireplumber: false,
+             ble_monitor: true,
+             auto_connect: false,
++            connect_on_play: false,
+             case_open_rssi: -70,
+             reapply_settings: false,
+         }
+--- a/src/hub.rs
++++ b/src/hub.rs
+@@ -13,6 +13,7 @@
+ use std::borrow::Cow;
+ use std::collections::HashMap;
+ use std::sync::Arc;
++use std::time::{Duration, Instant};
+ use tokio::sync::Mutex;
+ use tokio::task::JoinHandle;
+ use zbus::Connection;
+@@ -67,6 +68,8 @@
+     attaching: bool,
+     /// Per advertising bud: its last lid byte and when it was last heard
+     lids: HashMap<bluer::Address, (u8, std::time::Instant)>,
++    /// The last bud reporting at least one AirPod in an ear.
++    worn_source: Option<bluer::Address>,
+     /// The lid is open, from the last change in a bud's lid byte
+     lid_open: bool,
+     /// While open: an advert was strong enough (caseOpenRssi) to count as near
+@@ -130,6 +133,12 @@
+ const JOIN_WINDOW: std::time::Duration = std::time::Duration::from_secs(2);
+
+ impl Entry {
++    fn worn_nearby(&self) -> bool {
++        self.worn_source
++            .and_then(|src| self.lids.get(&src))
++            .is_some_and(|(_, heard)| heard.elapsed() < ADVERT_TIMEOUT)
++    }
++
+     /// Called as the connection ends, before its live state is cleared. True
+     /// when it ended in a release: Reconnecting is then set along with the
+     /// clearing, since BlueZ's reason only comes a moment later and a shell
+@@ -264,7 +273,65 @@
+     devices: Mutex<HashMap<String, Entry>>,
+ }
+
++/// One connection request per playback start. A BLE report may arrive late.
++#[derive(Default)]
++struct Playback {
++    active: bool,
++    pending: Option<Instant>,
++}
++
++impl Playback {
++    fn target(&mut self, active: bool, devices: &HashMap<String, Entry>) -> Option<String> {
++        if active && !self.active {
++            self.pending = Some(Instant::now());
++        }
++        self.active = active;
++        if !active || self.pending?.elapsed() >= Duration::from_secs(15)
++            || devices.values().any(|e| e.state.connected || e.state.reconnecting || e.attaching)
++        {
++            self.pending = None;
++            return None;
++        }
++        let mut worn = devices.values().filter(|e| e.worn_nearby());
++        let pair = worn.next()?;
++        // Do not guess between pairs or race a lid-triggered connection.
++        if worn.next().is_some() || pair.lid_connect_at.is_some_and(|at| at.elapsed() < Duration::from_secs(10)) {
++            return None;
++        }
++        self.pending = None;
++        Some(pair.bluez_path.clone())
++    }
++}
++
+ impl Hub {
++    pub async fn watch_playback(self) {
++        let mut playback = Playback::default();
++        loop {
++            tokio::time::sleep(Duration::from_millis(500)).await;
++            // Connected sessions already monitor playback. A manual disconnect
++            // during playback must not immediately cause another connection.
++            if self.0.devices.lock().await.values().any(|e| e.state.connected) {
++                playback = Playback { active: true, pending: None };
++                continue;
++            }
++            let active = tokio::task::spawn_blocking(crate::media_controller::local_audio_active_sync)
++                .await.unwrap_or(false);
++            let target = playback.target(active, &*self.0.devices.lock().await);
++            if let Some(path) = target {
++                info!("Local playback started with AirPods in ear, connecting to {}", path);
++                let request = self.0.system.call_method(
++                    Some("org.bluez"), path.as_str(), Some("org.bluez.Device1"), "Connect", &(),
++                );
++                match tokio::time::timeout(Duration::from_secs(10), request).await {
++                    Ok(Ok(_)) => {}
++                    Ok(Err(e)) => warn!("Connect on playback failed: {}", e),
++                    Err(_) => warn!("Connect on playback timed out"),
++                }
++            }
++        }
++    }
++
++
+     pub fn new(conn: Connection, system: Connection, config: Config, local_mac: String, apple_id: bool) -> Self {
+         Hub(Arc::new(Inner {
+             conn,
+@@ -337,6 +404,7 @@
+                     session: None,
+                     attaching: false,
+                     lids: HashMap::new(),
++                    worn_source: None,
+                     lid_open: false,
+                     near: false,
+                     lid_connect_at: None,
+@@ -436,6 +504,7 @@
+             let Some(entry) = devices.get_mut(address) else {
+                 return;
+             };
++            entry.worn_source = (advert.status & 0x0a != 0).then_some(advert.source);
+             let previous = entry
+                 .lids
+                 .insert(advert.source, (advert.lid, std::time::Instant::now()))
+@@ -575,6 +644,9 @@
+                 return;
+             };
+             entry.lids.remove(&source);
++            if entry.worn_source == Some(source) {
++                entry.worn_source = None;
++            }
+             entry.lids.values().all(|(_, heard)| heard.elapsed() > ADVERT_TIMEOUT)
+         };
+         if gone {
+@@ -1113,6 +1185,7 @@
+             session: None,
+             attaching: false,
+             lids: HashMap::new(),
++            worn_source: None,
+             lid_open: false,
+             near: false,
+             lid_connect_at: None,
+@@ -1132,6 +1205,59 @@
+         }
+     }
+
++    fn worn_pair() -> HashMap<String, Entry> {
++        let mut e = entry(false, false, None);
++        let src = "01:02:03:04:05:06".parse().unwrap();
++        e.worn_source = Some(src);
++        e.lids.insert(src, (0, Instant::now()));
++        e.bluez_path = "/pair".into();
++        HashMap::from([("pair".into(), e)])
++    }
++
++    #[test]
++    fn playback_connects_once_even_with_late_adverts() {
++        let mut p = Playback::default();
++        let devices = worn_pair();
++        assert_eq!(p.target(true, &HashMap::new()), None);
++        assert_eq!(p.target(true, &devices).as_deref(), Some("/pair"));
++        assert_eq!(p.target(true, &devices), None);
++        assert_eq!(p.target(false, &devices), None);
++        assert!(p.target(true, &devices).is_some());
++    }
++
++    #[test]
++    fn playback_requires_one_fresh_worn_pair() {
++        let mut devices = worn_pair();
++        devices.extend(worn_pair().into_values().map(|e| ("other".into(), e)));
++        assert!(Playback::default().target(true, &devices).is_none());
++        devices.remove("other");
++        devices.get_mut("pair").unwrap().lids.values_mut().next().unwrap().1 -= ADVERT_TIMEOUT;
++        assert!(Playback::default().target(true, &devices).is_none());
++        devices.get_mut("pair").unwrap().worn_source = None;
++        assert!(Playback::default().target(true, &devices).is_none());
++    }
++
++    #[test]
++    fn stop_timeout_and_connected_sessions_cancel_playback_requests() {
++        let mut p = Playback::default();
++        let mut devices = worn_pair();
++        p.target(true, &HashMap::new());
++        p.pending = Some(Instant::now() - Duration::from_secs(16));
++        assert!(p.target(true, &devices).is_none());
++        assert!(p.target(false, &devices).is_none());
++        devices.get_mut("pair").unwrap().state.connected = true;
++        assert!(p.target(true, &devices).is_none());
++        devices.get_mut("pair").unwrap().state.connected = false;
++        assert!(p.target(true, &devices).is_none());
++    }
++
++    #[test]
++    fn connect_on_play_is_opt_in() {
++        assert!(!Config::default().connect_on_play);
++        let cfg: Config = serde_json::from_str(r#"{"connectOnPlay":true}"#).unwrap();
++        assert!(cfg.connect_on_play);
++    }
++
+     fn ended(mut e: Entry) -> Option<Release> {
+         e.note_end();
+         e.ended.and_then(|(_, r)| r)
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -184,6 +184,9 @@
+     hub.start_advert_timeout();
+
+     if config.ble_monitor {
++        if config.connect_on_play && hub.apple_id() {
++            tokio::spawn(hub.clone().watch_playback());
++        }
+         tokio::spawn(run_le_monitor(hub.clone(), system.clone()));
+     }
+
+--- a/src/switching.rs
++++ b/src/switching.rs
+@@ -32,6 +32,8 @@
+ struct State {
+     /// Audio was playing here at the last check
+     was_active: bool,
++    /// The initial profile selection has finished.
++    card_ready: bool,
+     /// Whether this computer streams to the AirPods (Switcher::streaming), as
+     /// last told to the other devices
+     told_streaming: bool,
+@@ -574,20 +576,21 @@
+         } else {
+             self.media.restore_profile_if_off().await;
+         }
++        self.state.lock().await.card_ready = true;
+     }
+
+     /// Follows local playback: tells the other devices when it starts and stops,
+     /// and takes the AirPods over when it starts (automatic switching).
+     pub async fn run(self, automatic: bool, apple_id: bool) {
+-        // What plays here as the session starts was playing already: it isn't
+-        // playback starting. Counted as that, sound on the speakers took the
+-        // AirPods from the iPhone 0.3 s into every reconnect (C-52)
++        // Carry existing playback through card setup and the first in-ear report.
++        // Cancel on silence or a handoff so we never reclaim on a stale signal.
+         let playing = tokio::task::spawn_blocking(local_audio_active_sync).await.unwrap_or(false);
+         self.state.lock().await.was_active = playing;
++        let mut pending = playing && self.hub.config().connect_on_play;
+         loop {
+             tokio::time::sleep(POLL).await;
+             let active = tokio::task::spawn_blocking(local_audio_active_sync).await.unwrap_or(false);
+-            let (started, blocked) = {
++            let (started, blocked, ready) = {
+                 let mut st = self.state.lock().await;
+                 let started = active && !st.was_active;
+                 if active != st.was_active {
+@@ -595,7 +598,7 @@
+                 }
+                 st.was_active = active;
+                 let recently_lost = st.lost_at.is_some_and(|t| t.elapsed() < LOST_GRACE);
+-                (started, recently_lost)
++                (started, recently_lost, st.card_ready)
+             };
+             // Right after podsd paused or resumed by itself, the players are
+             // still on their way: no news to tell yet
+@@ -616,14 +619,18 @@
+                     }
+                 }
+             }
+-            if !started || !automatic || !apple_id {
++            if !automatic || !apple_id || !active || blocked {
++                pending = false;
+                 continue;
+             }
+-            if blocked {
+-                debug!("{}: playback started, but the AirPods just left: not taking over", self.address);
++            if !started && !(pending && ready) {
+                 continue;
+             }
+             let in_ear = self.hub.state(&self.address).await.is_some_and(|s| s.in_ear());
++            if !in_ear {
++                continue;
++            }
++            pending = false;
+             let owns = self.state.lock().await.owned;
+             let other_playing = {
+                 let st = self.aacp.state.lock().await;
+@@ -632,10 +639,6 @@
+                     a.r#type != AudioSourceType::None && a.mac.to_ascii_uppercase() != local
+                 })
+             };
+-            if !in_ear {
+-                debug!("{}: playback started with no AirPod in an ear: not taking over", self.address);
+-                continue;
+-            }
+             if owns && !other_playing {
+                 debug!("{}: playback started, already own the AirPods", self.address);
+                 continue;

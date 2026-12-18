@@ -13,6 +13,10 @@ rustPlatform.buildRustPackage {
 
   inherit src;
 
+  patches = [
+    ./patches/connect-on-play.patch
+  ];
+
   cargoLock = {
     lockFile = "${src}/Cargo.lock";
   };
