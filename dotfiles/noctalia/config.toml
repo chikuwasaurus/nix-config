@@ -175,15 +175,7 @@ prefix = "airpods"
 glyph = "headphones"
 global = true
 command = "echo 'Toggle AirPods Pro'"
-exec = """
-mac="20:52:1D:05:61:70"
-
-if bluetoothctl info "$mac" | grep -q "Connected: yes"; then
-    bluetoothctl disconnect "$mac"
-else
-    bluetoothctl connect "$mac"
-fi
-"""
+exec = "airpods-toggle"
 
 [shell.launcher.dmenu.entry.caffeine]
 label = "Caffeine"

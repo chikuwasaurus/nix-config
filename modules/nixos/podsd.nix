@@ -10,6 +10,10 @@ let
     src = inputs.podsd;
   };
 
+  toggle = pkgs.callPackage ../../packages/podsd/airpods-toggle.nix {
+    podsd = package;
+  };
+
   busName = "io.github.madeitdisfar.Podsd";
 in
 {
@@ -25,7 +29,10 @@ in
     };
   };
 
-  environment.systemPackages = [ package ];
+  environment.systemPackages = [
+    package
+    toggle
+  ];
 
   systemd.user.services.podsd = {
     description = "AirPods Daemon";
