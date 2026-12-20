@@ -57,7 +57,7 @@
     };
     devenv.url = "github:cachix/devenv";
     speech-cpp = {
-      url = "git+https://github.com/nyosegawa/speech.cpp?ref=refs/tags/v0.16.0&submodules=1";
+      url = "git+https://github.com/nyosegawa/speech.cpp?ref=refs/tags/v0.20.0&submodules=1";
       flake = false;
     };
     nix-hazkey = {
