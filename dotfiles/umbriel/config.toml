@@ -91,6 +91,10 @@ focus_on_activate = true
 # Keep Xft.dpi in home/linux/desktop.nix in sync with this scale.
 scale = 2
 
+[output.DP-6]
+# Keep Xft.dpi in home/linux/desktop.nix in sync with this scale.
+scale = 2
+
 # ==============================================================================
 # Appearance
 # Blur uses a smaller radius than the built-in default.
