@@ -81,7 +81,7 @@ start() {
   printf '%s\n' "$recorder_pid" >"$pid_file"
 
   # Transcribe and inject each finalized utterance.
-  if ! speech asr haas-ja-v1.0 "${args[@]}" - \
+  if ! speech asr haas-ja-v1.5 "${args[@]}" - \
     <&"$audio_fd" 9>&- |
     while IFS= read -r text; do
       [[ -n "$text" ]] || continue

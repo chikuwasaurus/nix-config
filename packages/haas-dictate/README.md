@@ -4,7 +4,8 @@
 
 1. Update the release tag in `flake.nix`.
 
-2. Update `version` in `packages/speech-cpp/default.nix`.
+2. Set `version` in `packages/speech-cpp/default.nix` to the release tag without
+   the leading `v`. Updating the flake input leaves this value unchanged.
 
 3. Update the flake input.
 
@@ -18,9 +19,11 @@
    sudo nixos-rebuild switch --flake .#beelink
    ```
 
-5. Verify the installed package.
+5. Check that the version in the Nix store path matches the version reported
+   by the CLI.
 
    ```sh
+   readlink -f "$(command -v speech)"
    speech --version
    speech devices
    ```
@@ -36,10 +39,13 @@ speech.cpp.
 To download the models manually:
 
 ```sh
-speech pull haas-ja-v1.0 silero-vad
+speech pull haas-ja-v1.5 silero-vad
 ```
 
-If a new model is released under a different name, update the model name in `dictate.sh`.
+When switching to a different model name, check that `speech models` lists it.
+If it is missing, update speech.cpp first. Update the `speech asr` command in
+`dictate.sh` and the `speech pull` and `speech info` examples in this README,
+then rebuild the Beelink configuration.
 
 ## Managing Models
 
@@ -48,7 +54,7 @@ If a new model is released under a different name, update the model name in `dic
 speech models
 
 # Show model information.
-speech info haas-ja-v1.0
+speech info haas-ja-v1.5
 speech info silero-vad
 
 # Remove obsolete models.
