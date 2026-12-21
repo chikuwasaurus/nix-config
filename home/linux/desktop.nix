@@ -26,6 +26,7 @@
         umbriel = inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default;
       })
       (callPackage ../../packages/apple-podcasts { })
+      (callPackage ../../packages/chikuwa-studio { })
     ];
 
     pointerCursor = {
