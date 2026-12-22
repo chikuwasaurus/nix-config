@@ -92,9 +92,20 @@ resolution on first use. Later launches reuse your settings.
 | `chikuwa-studio --lip-sync` | `Chikuwa-4K` | 3840 × 2160 at 30 fps |
 | `chikuwa-studio --lip-sync --1440p` | `Chikuwa-1440p` | 2560 × 1440 at 30 fps |
 
-OBS initially saves MKV files in `~/Videos/Chikuwa` and mixes the default
-microphone and desktop audio into one stereo track. Use the OBS audio mixer
-to adjust recording levels or mute the microphone.
+### Audio tracks
+
+By default, OBS saves a single MKV file in `~/Videos/Chikuwa` with three
+stereo audio tracks.
+
+| Track | Audio | Use |
+| --- | --- | --- |
+| 1 | Desktop and microphone | Normal playback |
+| 2 | Desktop only | Adjust computer audio in an editor |
+| 3 | Microphone only | Adjust voice levels in an editor |
+
+When editing, mute track 1 and use tracks 2 and 3 together to avoid
+doubling the sound. The OBS mixer still controls recording levels and
+mute settings for each source.
 
 ### Lip sync
 

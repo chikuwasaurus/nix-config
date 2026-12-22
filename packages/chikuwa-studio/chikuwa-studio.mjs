@@ -47,13 +47,18 @@ const presets={
 
 const allowed=new Set([...Object.keys(faces),...Object.keys(moves),...Object.keys(presets),'activity','stop','reset']);
 
+// OBS numbers tracks from 1 and stores their selection as a bit mask.
+const mix=1,desktop=2,microphone=4;
+const recordingTracks=mix|desktop|microphone;
+const pcTracks=mix|desktop, micTracks=mix|microphone;
+
 export function sceneCollection(){
- const source=(id,name,settings,volume=1)=>({
+ const source=(id,name,settings,volume=1,mixers=mix)=>({
   id,versioned_id:id,name,uuid:randomUUID(),settings,enabled:true,muted:false,
-  volume,balance:0.5,mixers:1,sync:0,monitoring_type:0,flags:0,hotkeys:{},private_settings:{}
+  volume,balance:0.5,mixers,sync:0,monitoring_type:0,flags:0,hotkeys:{},private_settings:{}
  });
- const pc=source('pulse_output_capture','PC 音声',{device_id:'default'},0.35);
- const mic=source('pulse_input_capture','マイク',{device_id:'default'});
+ const pc=source('pulse_output_capture','PC 音声',{device_id:'default'},0.35,pcTracks);
+ const mic=source('pulse_input_capture','マイク',{device_id:'default'},1,micTracks);
  const display=source('pipewire-screen-capture-source','作業画面',{ShowCursor:true});
  const avatar=source('browser_source','Chikuwa',{
    url:base+route,is_local_file:false,width:avatarSize,height:avatarSize,fps:30,fps_custom:true,
@@ -90,7 +95,7 @@ RecEncoder=x264
 RecQuality=HQ
 RecAudioEncoder=aac
 ABitrate=192
-RecTracks=1
+RecTracks=${recordingTracks}
 
 [Video]
 BaseCX=${width}
