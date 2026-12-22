@@ -9,7 +9,7 @@ lip sync while recording.
 Close OBS Studio, then run the following command in a Wayland session.
 
 ```sh
-chikuwa-studio --lip-sync
+chikuwa-studio
 ```
 
 1. Select the screen or window to capture when prompted.
@@ -34,7 +34,7 @@ list. Shortcuts work while the remote or the OBS **Interact** window has focus.
 | `T`, then `L` | Show the fox expression and sip coffee |
 | `←` | Stop the action and keep the expression |
 | `Space` | Reset the expression and action |
-| `M` | Toggle microphone-driven lip sync when enabled at launch |
+| `M` | Toggle microphone-driven lip sync unless launched with `--no-lip-sync` |
 | `D` | Toggle the lip sync demo |
 | `Shift` + `1` through `8` | Trigger a development event |
 
@@ -89,8 +89,8 @@ resolution on first use. Later launches reuse your settings.
 
 | Command | OBS profile | Initial output |
 | --- | --- | --- |
-| `chikuwa-studio --lip-sync` | `Chikuwa-4K` | 3840 × 2160 at 30 fps |
-| `chikuwa-studio --lip-sync --1440p` | `Chikuwa-1440p` | 2560 × 1440 at 30 fps |
+| `chikuwa-studio` | `Chikuwa-4K` | 3840 × 2160 at 30 fps |
+| `chikuwa-studio --1440p` | `Chikuwa-1440p` | 2560 × 1440 at 30 fps |
 
 ### Audio tracks
 
@@ -109,8 +109,12 @@ mute settings for each source.
 
 ### Lip sync
 
-With `--lip-sync`, Chikuwa Studio measures the default microphone's level
-locally. It sends only the mouth opening value to the remote and overlay.
+Lip sync is on by default. When the remote or overlay connects, Chikuwa
+Studio measures the default microphone's level locally and sends only the
+mouth opening value. This also applies to `--preview`. Use `--no-lip-sync`
+to disable microphone access by the launcher. Existing commands with
+`--lip-sync` still work.
+
 OBS handles audio recording independently. Muting the microphone in OBS
 does not stop lip sync. Turning off lip sync does not mute the recording.
 
@@ -119,17 +123,17 @@ changing the recording volume. The reset button beside the slider restores
 the launch value. To start with a different value, run the following command.
 
 ```sh
-chikuwa-studio --lip-sync --lip-gain 3.5
+chikuwa-studio --lip-gain 3.5
 ```
 
 ## Other commands
 
 | Command | Behavior |
 | --- | --- |
-| `chikuwa-studio` | Launch OBS and the remote with lip sync disabled |
+| `chikuwa-studio --no-lip-sync` | Launch OBS and the remote with lip sync disabled |
 | `chikuwa-studio --check` | Check the Flatpak installation, Wayland, and audio devices |
 | `chikuwa-studio --preview` | Start only the local server. Open the remote manually and press `Ctrl+C` to stop |
-| `chikuwa-studio --lip-sync --no-open` | Start OBS with lip sync and leave the browser closed |
+| `chikuwa-studio --no-open` | Start OBS with lip sync and leave the browser closed |
 
 If the avatar is missing, check that the **Chikuwa** browser source is
 visible in OBS and uses `http://127.0.0.1:43172/?bridge&overlay`.
