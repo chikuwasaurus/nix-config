@@ -1300,7 +1300,7 @@ local settings: OmniWMSettings = {
         widgets = {},
     },
     statusBar = {
-        enabled = true,
+        enabled = false,
         showAppNames = false,
         showIcon = true,
         showLayout = false,
